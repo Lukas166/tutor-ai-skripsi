@@ -1,3 +1,5 @@
+import type { AssessmentOverview } from "@/components/assessment/types";
+
 export type TutorMaterial = {
   id: string;
   title: string;
@@ -27,6 +29,7 @@ export type TutorMessage = {
 };
 
 export type TutorChatSession = {
+  posttest?: AssessmentOverview["posttest"];
   id: string;
   courseId: string;
   selectedMaterialIds: string[];
@@ -36,6 +39,7 @@ export type TutorChatSession = {
 };
 
 export type TutorOverview = {
+  posttest: AssessmentOverview["posttest"] | null;
   pretestRequired: boolean;
   welcomeSessionId: string | null;
   welcomePending: boolean;

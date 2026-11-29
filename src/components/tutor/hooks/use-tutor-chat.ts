@@ -442,6 +442,7 @@ export function useTutorChat({
       let responseTimeMs: number | null = null;
       let savedAiMessageId: string | null = null;
       let savedUserMessageId: string | null = null;
+      let posttest: TutorChatSession["posttest"];
       let streamDone = false;
       let eventType = "";
 
@@ -465,7 +466,7 @@ export function useTutorChat({
             }
             return msg;
           });
-          return { ...prev, id: sessionId, messages };
+          return { ...prev, id: sessionId, messages, posttest: posttest ?? prev.posttest };
         });
         setChatSessions((sessions) => {
           const sid = isNewSession ? realSessionId : session.id;
@@ -491,6 +492,7 @@ export function useTutorChat({
           responseTimeMs?: number | null;
           aiMessageId?: string;
           userMessageId?: string;
+          posttest?: TutorChatSession["posttest"];
           error?: string;
         };
 
@@ -527,6 +529,7 @@ export function useTutorChat({
           responseTimeMs = data.responseTimeMs ?? null;
           savedAiMessageId = data.aiMessageId ?? null;
           savedUserMessageId = data.userMessageId ?? null;
+          posttest = data.posttest;
           return;
         }
 

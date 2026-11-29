@@ -1,5 +1,6 @@
 import type { Prisma } from "@/app/generated/prisma/client";
 import prisma from "@/lib/prisma";
+import { posttestAvailability, readLearningProgress } from "@/lib/assessment/progress";
 import {
   preparePythonRag,
   recordPythonStudy,
@@ -636,6 +637,18 @@ export async function preparePracticeFollowup(courseId: string, userId: string, 
   return job;
 }
 
+// Call only after tutor access confirms that the pre-test has been submitted.
+async function readTutorPosttest(courseId: string, userId: string) {
+  const [progress, attempt] = await Promise.all([
+    readLearningProgress(userId, courseId),
+    prisma.assessmentAttempt.findUnique({
+      where: { studentId_courseId_kind: { studentId: userId, courseId, kind: "POST" } },
+      select: { status: true },
+    }),
+  ]);
+  return posttestAvailability(progress, true, attempt?.status ?? null);
+}
+
 export async function getTutorOverview(courseId: string, userId: string) {
   const { user, course } = await getTutorAccess(courseId, userId, true);
   const pretestRequired = await needsPretest(courseId, userId);
@@ -643,6 +656,7 @@ export async function getTutorOverview(courseId: string, userId: string) {
   let chatSessions: Awaited<ReturnType<typeof listTutorChatSessions>> = [];
   let welcomeSessionId: string | null = null;
   let welcomePending = false;
+  let posttest: Awaited<ReturnType<typeof readTutorPosttest>> | null = null;
   if (!pretestRequired) {
     const config = await prisma.courseLearningConfig.findUnique({
       where: { courseId }, select: { courseId: true },
@@ -654,8 +668,9 @@ export async function getTutorOverview(courseId: string, userId: string) {
         welcome.content, await welcomeIndicatorCodes(courseId, userId)
       );
     }
-    [readyMaterials, chatSessions] = await Promise.all([
+    [readyMaterials, chatSessions, posttest] = await Promise.all([
       listReadyMaterialsForCourse(courseId), listTutorChatSessions(courseId, userId),
+      readTutorPosttest(courseId, userId),
     ]);
   }
 
@@ -663,7 +678,7 @@ export async function getTutorOverview(courseId: string, userId: string) {
     course,
     user: { id: user.id, name: user.name,
       academicLevel: normalizeAcademicLevel(user.academicLevel), role: user.role },
-    readyMaterials, chatSessions, welcomeSessionId, welcomePending, pretestRequired,
+    readyMaterials, chatSessions, welcomeSessionId, welcomePending, pretestRequired, posttest,
   };
 }
 
@@ -772,9 +787,10 @@ export async function getTutorChatSession(input: {
   sessionId: string;
 }) {
   await getTutorAccess(input.courseId, input.userId);
-  const [session, readyMaterials] = await Promise.all([
+  const [session, readyMaterials, posttest] = await Promise.all([
     getSessionOrThrow(input),
     listReadyMaterialsForCourse(input.courseId),
+    readTutorPosttest(input.courseId, input.userId),
   ]);
 
   const selectedMaterialIds = await getStoredSelectedMaterialIds(
@@ -785,6 +801,7 @@ export async function getTutorChatSession(input: {
   return {
     id: session.id,
     courseId: session.courseId,
+    posttest,
     selectedMaterialIds,
     startedAt: session.startedAt.toISOString(),
     lastActiveAt: session.lastActiveAt.toISOString(),
@@ -1000,14 +1017,18 @@ export async function askTutorStream(input: {
           ragSources: ragSources as unknown as Prisma.InputJsonValue,
           responseTimeMs,
         });
-        await prisma.aiChatSession.update({
-          where: { id: input.sessionId },
-          data: { lastActiveAt: new Date() },
-        });
+        const [posttest] = await Promise.all([
+          readTutorPosttest(input.courseId, input.userId),
+          prisma.aiChatSession.update({
+            where: { id: input.sessionId },
+            data: { lastActiveAt: new Date() },
+          }),
+        ]);
 
         if (!closed) {
           controller.enqueue(sseEvent("metadata", {
             ragSources, responseTimeMs, aiMessageId: savedMessage.id, userMessageId: userMessage.id,
+            posttest,
           }));
           controller.enqueue(sseEvent("done", { sessionId: input.sessionId }));
         }

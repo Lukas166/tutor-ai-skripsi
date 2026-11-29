@@ -40,6 +40,7 @@ import { TutorChatMessages } from "./tutor-chat-messages";
 import { TutorChatInput } from "./tutor-chat-input";
 import { TutorChatContextDialog } from "./tutor-chat-context-dialog";
 import { TutorLearningProgressDialog } from "./tutor-learning-progress-dialog";
+import { TutorPosttestShortcut } from "./tutor-posttest-shortcut";
 
 import type { TutorAiChatPageProps } from "./tutor-chat-types";
 import { useTutorChat } from "./hooks/use-tutor-chat";
@@ -222,6 +223,9 @@ export function TutorAiChatPage({
   ).at(-1);
   const latestPracticeReplyId = latestPracticeReply?.id;
   const latestPracticeReplyContent = latestPracticeReply?.content;
+  const latestCompletedAiMessageId = activeSession?.messages.filter((message) =>
+    message.senderType === "ai" && message.content.trim() && !message.id.startsWith("streaming-")
+  ).at(-1)?.id;
   const practiceInputLocked = practiceLocks.sessionId === activeSessionId
     && Object.values(practiceLocks.ids).some(Boolean);
   const handlePracticeLockChange = useCallback((practiceId: string, locked: boolean) => {
@@ -463,6 +467,15 @@ export function TutorAiChatPage({
             )}
           </div>
 
+          {overview && !overview.pretestRequired && (
+            <TutorPosttestShortcut
+              key={`${overview.user.id}:${courseId}`}
+              userId={overview.user.id}
+              courseId={courseId}
+              availability={activeSession?.posttest ?? overview.posttest}
+              progressVersion={`${progressRevision}:${activeSession?.lastActiveAt ?? ""}:${latestCompletedAiMessageId ?? ""}:${overview.welcomePending}`}
+            />
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
