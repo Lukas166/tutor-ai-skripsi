@@ -814,10 +814,13 @@ export async function updateTutorSessionContext(input: {
   return getTutorChatSession(input);
 }
 
-async function requireNoUnassistedPractice(courseId: string, userId: string) {
-  const active = await prisma.practiceSession.findFirst({
-    where: { courseId, studentId: userId, status: "ACTIVE", answerCount: 0 },
-    select: { id: true },
+export async function requireNoUnassistedPractice(
+  courseId: string, userId: string, chatSessionId: string,
+  findActive: (where: Prisma.PracticeSessionWhereInput) => Promise<{ id: string } | null>
+    = (where) => prisma.practiceSession.findFirst({ where, select: { id: true } }),
+) {
+  const active = await findActive({
+    courseId, studentId: userId, chatSessionId, status: "ACTIVE", answerCount: 0,
   });
   if (active) throw new TutorAiServiceError(
     "Kirim jawaban soal aktif sebelum bertanya kepada Tutor AI.", 409,
@@ -841,7 +844,7 @@ export async function askTutor(input: {
   const { user, course } = await getTutorAccess(input.courseId, input.userId);
   if (await needsPretest(input.courseId, input.userId))
     throw new TutorAiServiceError("Selesaikan pre-test pada halaman mata kuliah sebelum belajar di tutor.", 409);
-  await requireNoUnassistedPractice(input.courseId, input.userId);
+  await requireNoUnassistedPractice(input.courseId, input.userId, input.sessionId);
   const [session, readyMaterials] = await Promise.all([
     getSessionOrThrow(input),
     listReadyMaterialsForCourse(input.courseId),
@@ -909,7 +912,7 @@ export async function askTutorStream(input: {
   const { user, course } = await getTutorAccess(input.courseId, input.userId);
   if (await needsPretest(input.courseId, input.userId))
     throw new TutorAiServiceError("Selesaikan pre-test pada halaman mata kuliah sebelum belajar di tutor.", 409);
-  await requireNoUnassistedPractice(input.courseId, input.userId);
+  await requireNoUnassistedPractice(input.courseId, input.userId, input.sessionId);
   const [session, readyMaterials] = await Promise.all([
     getSessionOrThrow(input),
     listReadyMaterialsForCourse(input.courseId),

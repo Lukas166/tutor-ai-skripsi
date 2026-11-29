@@ -20,6 +20,7 @@ import {
   Volume2,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import Link from "next/link";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkBreaks from "remark-breaks";
@@ -237,12 +238,18 @@ function MessageSources({ sources }: { sources: RagSource[] }) {
               key={source.chunkId}
               className="flex flex-col gap-1 px-1 py-1 text-xs text-muted-foreground"
             >
-              <div className="flex items-center gap-1.5 font-medium text-foreground">
+              <a
+                href={`/api/materials/${encodeURIComponent(source.materialId)}/file#page=${source.pageNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-fit max-w-full items-center gap-1.5 rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:text-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                aria-label={`Buka ${source.materialTitle}, halaman ${source.pageNumber}, di tab baru`}
+              >
                 <FileText className="size-3.5 shrink-0 text-brand" />
                 <span className="truncate">
                   {source.materialTitle} - hal. {source.pageNumber}
                 </span>
-              </div>
+              </a>
               {source.snippet && (
                 <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground/80 italic">
                   &quot;{source.snippet}&quot;
@@ -598,6 +605,9 @@ export const TutorChatMessages = memo(function TutorChatMessages({
             const isWelcomePending = isTutorReplyPending
               && (message.ragSources as { welcome?: boolean }).welcome === true;
             const practiceId = practiceIdFrom(message.ragSources);
+            const practiceLocation = (message.ragSources as {
+              adaptive?: { practiceLocation?: string; practiceChatSessionId?: string | null };
+            } | null)?.adaptive;
             const showPractice = practiceId && !activeSession.messages.slice(messageIndex + 1)
               .some((later) => practiceIdFrom(later.ragSources) === practiceId);
 
@@ -721,6 +731,14 @@ export const TutorChatMessages = memo(function TutorChatMessages({
 
                   {!isUser && !isStreaming && <MessageSources sources={sources} />}
                   {!isUser && !isStreaming && showPractice && <TutorPracticeCard courseId={activeSession.courseId} practiceId={practiceId} tutorBusy={tutorBusy} onAnswered={onPracticeAnswered} onLockChange={onPracticeLockChange} />}
+                  {!isUser && !isStreaming && practiceLocation?.practiceLocation === "other_chat"
+                    && practiceLocation.practiceChatSessionId && (
+                      <Button asChild variant="outline" size="sm" className="mt-3">
+                        <Link href={`/courses/${activeSession.courseId}/tutor/${practiceLocation.practiceChatSessionId}`}>
+                          Lanjutkan latihan di chat sebelumnya
+                        </Link>
+                      </Button>
+                    )}
                 </div>
               </div>
             );

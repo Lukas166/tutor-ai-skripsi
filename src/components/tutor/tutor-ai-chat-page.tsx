@@ -113,7 +113,9 @@ export function TutorAiChatPage({
   const [input, setInput] = useState("");
   const [learningProgressOpen, setLearningProgressOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [lockedPracticeIds, setLockedPracticeIds] = useState<Record<string, boolean>>({});
+  const [practiceLocks, setPracticeLocks] = useState<{
+    sessionId: string | undefined; ids: Record<string, boolean>;
+  }>({ sessionId: undefined, ids: {} });
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -203,6 +205,8 @@ export function TutorAiChatPage({
     !overview?.welcomePending &&
     (!activeSession || activeSession.messages.length === 0);
   const activeSessionId = activeSession?.id;
+  const currentSessionIdRef = useRef(activeSessionId);
+  useEffect(() => { currentSessionIdRef.current = activeSessionId; }, [activeSessionId]);
   const [localPracticeReply, setLocalPracticeReply] = useState<{
     sessionId: string; previousReplyId: string | null;
   } | null>(null);
@@ -218,13 +222,16 @@ export function TutorAiChatPage({
   ).at(-1);
   const latestPracticeReplyId = latestPracticeReply?.id;
   const latestPracticeReplyContent = latestPracticeReply?.content;
-  const practiceInputLocked = Object.values(lockedPracticeIds).some(Boolean);
+  const practiceInputLocked = practiceLocks.sessionId === activeSessionId
+    && Object.values(practiceLocks.ids).some(Boolean);
   const handlePracticeLockChange = useCallback((practiceId: string, locked: boolean) => {
-    setLockedPracticeIds((current) => current[practiceId] === locked
-      ? current : { ...current, [practiceId]: locked });
-  }, []);
-  useEffect(() => setLockedPracticeIds({}), [activeSessionId]);
-  const practiceReplyPending = localPracticeReply?.sessionId === activeSessionId
+    setPracticeLocks((current) => {
+      const ids = current.sessionId === activeSessionId ? current.ids : {};
+      if (current.sessionId === activeSessionId && ids[practiceId] === locked) return current;
+      return { sessionId: activeSessionId, ids: { ...ids, [practiceId]: locked } };
+    });
+  }, [activeSessionId]);
+  const practiceReplyPending = !!localPracticeReply && localPracticeReply.sessionId === activeSessionId
     || (activeSession?.messages.some((message) => {
     const metadata = message.ragSources;
     return !message.content && !!metadata && typeof metadata === "object"
@@ -232,7 +239,8 @@ export function TutorAiChatPage({
   }) ?? false);
 
   const refreshAfterPractice = useCallback(async () => {
-    if (activeSessionId && !activeSessionId.startsWith("new-")) {
+    if (activeSessionId && currentSessionIdRef.current === activeSessionId
+      && !activeSessionId.startsWith("new-")) {
       practiceReplyScrollRef.current = {
         sessionId: activeSessionId,
         previousReplyId: latestPracticeReplyId ?? null,
@@ -406,7 +414,7 @@ export function TutorAiChatPage({
         chatSessions={chatSessions}
         activeSession={activeSession}
         creatingChat={creatingChat}
-        isNewChatDisabled={loadingOverview || !!overview?.welcomePending || practiceReplyPending || isNewChatDisabled}
+        isNewChatDisabled={loadingOverview || !!overview?.welcomePending || isNewChatDisabled}
         loadingSessions={loadingOverview}
         setSearchOpen={setSearchOpen}
         setSearchQuery={setSearchQuery}

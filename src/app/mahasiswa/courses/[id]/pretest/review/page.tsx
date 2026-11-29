@@ -1,5 +1,5 @@
-import { AssessmentReviewPage } from "@/components/assessment/assessment-review-page";
+import { redirect } from "next/navigation";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  return <AssessmentReviewPage courseId={(await params).id} kind="pretest" />;
+  redirect(`/mahasiswa/courses/${(await params).id}/student-profile`);
 }

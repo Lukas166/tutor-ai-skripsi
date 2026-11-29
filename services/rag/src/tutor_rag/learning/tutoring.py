@@ -282,7 +282,7 @@ class AdaptiveTutoring:
                     'SELECT id,"chatSessionId" FROM practice_session '
                     'WHERE "studentId"=%s AND "courseId"=%s '
                     'AND "indicatorId"=%s AND status=\'ACTIVE\' AND "answerCount"=0 '
-                    'AND "hintCount"=0 ORDER BY "createdAt" LIMIT 1',
+                    'ORDER BY "createdAt" LIMIT 1',
                     (request.user.id, request.course.id, indicator["id"]),
                 ).fetchone()
             guidance = ""
@@ -297,7 +297,8 @@ class AdaptiveTutoring:
                     "tanpa menebak benar/salah. Ini umpan balik percakapan, bukan "
                     "penilaian resmi; jangan mengklaim mengubah EMA atau indikator."
                 )
-            elif active_practice and intent.intent == "PRACTICE":
+            elif (active_practice and intent.intent == "PRACTICE"
+                  and active_practice["chatSessionId"] == request.chat_session_id):
                 guidance = (
                     "Ada latihan yang sedang terbuka. Jangan memberi jawaban "
                     "atau petunjuk soal melalui chat; arahkan mahasiswa untuk "
@@ -332,7 +333,10 @@ class AdaptiveTutoring:
                     "dengan dukungan PDF. Jangan membacakan skor atau status."
                 )
             return {
-                "action": "PRACTICE_HINT" if active_practice and intent.intent == "PRACTICE" else (
+                "action": "PRACTICE_HINT" if (
+                    active_practice and intent.intent == "PRACTICE"
+                    and active_practice["chatSessionId"] == request.chat_session_id
+                ) else (
                     "WELCOME" if request.purpose == "welcome" else intent.intent
                 ),
                 "indicatorId": indicator["id"] if indicator else None,
@@ -351,6 +355,9 @@ class AdaptiveTutoring:
                     else intent.retrieval_query.strip() or request.question
                 ),
                 "practiceId": None,
+                "practiceChatSessionId": (
+                    active_practice["chatSessionId"] if active_practice else None
+                ),
                 "respondsToTutorQuestion": responds_to_tutor,
                 "replyToTutorMessageId": previous_tutor.id if responds_to_tutor else None,
                 "practiceLocation": (
@@ -420,6 +427,18 @@ class AdaptiveTutoring:
                 (request.user.id, request.course.id, context["indicatorId"]),
             ).fetchone()
             if existing:
+                if not existing["chatSessionId"]:
+                    # A deleted chat leaves its practice row intact; attach that same card.
+                    connection.execute(
+                        'UPDATE practice_session SET "chatSessionId"=%s,"updatedAt"=NOW() '
+                        'WHERE id=%s AND "chatSessionId" IS NULL',
+                        (request.chat_session_id, existing["id"]),
+                    )
+                    existing["chatSessionId"] = connection.execute(
+                        'SELECT "chatSessionId" FROM practice_session WHERE id=%s',
+                        (existing["id"],),
+                    ).fetchone()["chatSessionId"]
+                context["practiceChatSessionId"] = existing["chatSessionId"]
                 if existing["chatSessionId"] == request.chat_session_id:
                     shown = connection.execute(
                         'SELECT 1 FROM ai_chat_message WHERE "aiChatSessionId"=%s '
@@ -452,4 +471,5 @@ class AdaptiveTutoring:
                 connection, request.user.id, request.course.id, self.settings
             ).offer(context["indicatorId"], request.chat_session_id)
             if context["practiceId"]:
+                context["practiceChatSessionId"] = request.chat_session_id
                 context["practiceLocation"] = "attached"

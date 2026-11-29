@@ -20,6 +20,9 @@ class Result:
 
 
 class Connection:
+    def __init__(self, active_practice=None):
+        self.active_practice = active_practice
+
     indicators = [
         {"id": "old", "code": "RPL-I01", "description": "Dasar RPL",
          "concept": "Dasar RPL", "topic": "Pengantar", "courseSessionId": "first",
@@ -38,13 +41,14 @@ class Connection:
         if "FROM ai_chat_session" in query:
             return Result({"id": "chat"})
         if "FROM practice_session" in query:
-            return Result(None)
+            return Result(self.active_practice)
         raise AssertionError(query)
 
 
 class TutoringPriorityTests(TestCase):
-    def context(self, question, *, history=None, responds_to_tutor=False):
-        connection = Connection()
+    def context(self, question, *, history=None, responds_to_tutor=False,
+                intent="LEARN", active_practice=None):
+        connection = Connection(active_practice)
         assessment = Mock()
         assessment.configuration.return_value = {
             "developingThreshold": 0.5, "readyThreshold": 0.8,
@@ -52,7 +56,7 @@ class TutoringPriorityTests(TestCase):
         assessment.posttest_availability.return_value = {"available": False}
         provider = Mock()
         provider.generate_structured.return_value = json.dumps({
-            "intent": "LEARN", "indicator_id": "old",
+            "intent": intent, "indicator_id": "old",
             "retrieval_query": "Dasar RPL", "offer_practice": False,
             "responds_to_tutor_question": responds_to_tutor,
         })
@@ -121,3 +125,41 @@ class TutoringPriorityTests(TestCase):
     def test_answer_relation_requires_a_previous_tutor_turn(self):
         result = self.context("Agile dong", responds_to_tutor=True)
         self.assertFalse(result["respondsToTutorQuestion"])
+
+    def test_practice_in_another_chat_keeps_that_location_without_hint_redirect(self):
+        result = self.context("Saya mau latihan", intent="PRACTICE", active_practice={
+            "id": "practice", "chatSessionId": "old-chat",
+        })
+        self.assertEqual(result["action"], "PRACTICE")
+        self.assertEqual(result["practiceLocation"], "other_chat")
+        self.assertEqual(result["practiceChatSessionId"], "old-chat")
+
+    def test_practice_in_same_chat_retains_card_hint_guidance(self):
+        result = self.context("Saya mau latihan", intent="PRACTICE", active_practice={
+            "id": "practice", "chatSessionId": "chat",
+        })
+        self.assertEqual(result["action"], "PRACTICE_HINT")
+        self.assertEqual(result["practiceLocation"], "current_chat")
+
+    def test_card_from_deleted_chat_can_be_attached_without_creating_new_question(self):
+        connection = Mock()
+        connection.execute.side_effect = [
+            Result({"id": "existing", "chatSessionId": None, "status": "ACTIVE"}),
+            Result(None), Result({"chatSessionId": "chat"}), Result(None),
+        ]
+        request = SimpleNamespace(
+            user=SimpleNamespace(id="student"), course=SimpleNamespace(id="course"),
+            chat_session_id="chat",
+        )
+        context = {"offerPractice": True, "indicatorId": "indicator", "action": "LEARN",
+                   "instruction": "", "practiceId": None}
+        with (
+            patch("tutor_rag.learning.tutoring.connect_database",
+                  return_value=nullcontext(connection)),
+            patch("tutor_rag.learning.tutoring.PracticeService") as practice,
+        ):
+            AdaptiveTutoring(None, Mock()).offer(request, context)
+            practice.assert_not_called()
+        self.assertEqual(context["practiceId"], "existing")
+        self.assertEqual(context["practiceLocation"], "attached")
+        self.assertEqual(context["practiceChatSessionId"], "chat")

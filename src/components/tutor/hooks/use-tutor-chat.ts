@@ -387,25 +387,31 @@ export function useTutorChat({
       try {
         const response = await fetch(`/api/courses/${courseId}/tutor/sessions`, {
           method: "POST",
+          signal: abortController.signal,
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error ?? "Gagal membuat sesi baru");
         
         realSessionId = data.id;
+        setActiveSession((current) => current?.id === session.id
+          ? { ...current, id: realSessionId } : current);
         onSessionChange?.(realSessionId);
         
-        if (session.selectedMaterialIds.length > 0) {
-          await fetch(`/api/courses/${courseId}/tutor/sessions/${realSessionId}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ selectedMaterialIds: session.selectedMaterialIds }),
-          });
+        const contextResponse = await fetch(`/api/courses/${courseId}/tutor/sessions/${realSessionId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ selectedMaterialIds: session.selectedMaterialIds }),
+          signal: abortController.signal,
+        });
+        if (!contextResponse.ok) {
+          const contextError = await contextResponse.json().catch(() => ({}));
+          throw new Error(contextError.error ?? "Gagal menyimpan konteks materi chat baru");
         }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Gagal membuat sesi baru");
         setInput(question);
         setSending(false);
-        setActiveSession(session);
+        setActiveSession({ ...session, id: realSessionId });
         return;
       }
     }

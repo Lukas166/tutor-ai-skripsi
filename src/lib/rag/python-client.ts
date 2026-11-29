@@ -14,6 +14,8 @@ const preparedSchema = z.object({
     indicatorCode: z.string().nullable().optional(), concept: z.string().nullable().optional(),
     status: z.string().nullable().optional(), currentScore: z.number().nullable().optional(),
     practiceId: z.string().nullable(),
+    practiceLocation: z.enum(["attached", "current_chat", "other_chat"]).nullable().optional(),
+    practiceChatSessionId: z.string().nullable().optional(),
     respondsToTutorQuestion: z.boolean().optional(),
     replyToTutorMessageId: z.string().nullable().optional(),
     requiredWelcomeCodes: z.array(z.string()).optional(),

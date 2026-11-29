@@ -299,6 +299,8 @@ export async function studentProfile(studentId: string, courseId: string) {
 }
 
 export async function assessmentReview(studentId: string, courseId: string, kind: Kind) {
+  if (kind === "PRE")
+    throw new AssessmentError(403, "Soal dan jawaban pre-test tidak tersedia untuk ditinjau ulang.");
   const [attempt, post] = await Promise.all([
     attemptFor(studentId, courseId, kind),
     attemptFor(studentId, courseId, "POST"),

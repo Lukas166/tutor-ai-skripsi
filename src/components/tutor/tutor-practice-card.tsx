@@ -137,123 +137,129 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
     || practice?.status === "OFFERED" || practice?.status === "ACTIVE";
 
   return (
-    <Card className="mt-5">
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>Latihan pemahaman</CardTitle>
-          <Badge variant="secondary">{practice?.indicatorCode ?? "Memuat"}</Badge>
-        </div>
-        <CardDescription>{practice?.concept ?? "Menyiapkan soal dari bank latihan."}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-        {!practice && !error && <Loader2 className="animate-spin" />}
-        {practice?.status === "OFFERED" && (
-          <p className="text-sm">Satu soal tersedia untuk menguji pemahaman indikator ini. Mulai saat Anda siap.</p>
-        )}
-        {practice && showQuestion && (
-          <div className="border-t pt-5">
-            <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Soal latihan</span>
-              <span aria-hidden="true">·</span><span>{practice.code}</span>
+    <>
+      <Card className="mt-5">
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>Latihan pemahaman</CardTitle>
+            <Badge variant="secondary">{practice?.indicatorCode ?? "Memuat"}</Badge>
+          </div>
+          <CardDescription>{practice?.concept ?? "Menyiapkan soal dari bank latihan."}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+          {!practice && !error && <Loader2 className="animate-spin" />}
+          {practice?.status === "OFFERED" && (
+            <p className="text-sm">Satu soal tersedia untuk menguji pemahaman indikator ini. Mulai saat Anda siap.</p>
+          )}
+          {practice && showQuestion && (
+            <div className="border-t pt-5">
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">Soal latihan</span>
+                <span aria-hidden="true">·</span><span>{practice.code}</span>
+              </div>
+              <h3 className="max-w-3xl text-lg font-semibold leading-relaxed sm:text-xl">{practice.question}</h3>
+              <RadioGroup
+                className="mt-6 gap-1"
+                value={selectedOption ?? ""}
+                onValueChange={(value) => setOption(value as Option)}
+                disabled={busy || finished || !!localResult}
+                aria-label={`Jawaban soal latihan ${practice.code}`}
+              >
+                {(["A", "B", "C", "D"] as Option[])
+                  .filter((letter) => practice.options?.[letter])
+                  .map((letter) => (
+                    <label key={letter} htmlFor={`${practiceId}-${letter}`} className="flex cursor-pointer items-start gap-5 py-3 leading-6">
+                      <RadioGroupItem
+                        className="mt-1 border-foreground/60 data-checked:border-brand data-checked:bg-brand [&[data-checked]_span]:bg-black"
+                        id={`${practiceId}-${letter}`}
+                        value={letter}
+                        disabled={busy || finished || !!localResult}
+                      />
+                      <span className="flex min-w-0 items-start gap-2">
+                        <span className="shrink-0 font-semibold">{letter}.</span>
+                        <span>{practice.options?.[letter]}</span>
+                      </span>
+                    </label>
+                  ))}
+              </RadioGroup>
+              {practice.answerCount === 0 && (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  {practice.hintCount > 0
+                    ? "Jawaban pertama akan memperbarui Performa belajar. Benar dengan petunjuk bernilai 0,5; salah bernilai 0."
+                    : "Jawaban pertama akan memperbarui Performa belajar. Benar tanpa petunjuk bernilai 1; salah bernilai 0."}
+                </p>
+              )}
             </div>
-            <h3 className="max-w-3xl text-lg font-semibold leading-relaxed sm:text-xl">{practice.question}</h3>
-            <RadioGroup
-              className="mt-6 gap-1"
-              value={selectedOption ?? ""}
-              onValueChange={(value) => setOption(value as Option)}
-              disabled={busy || finished || !!localResult}
-              aria-label={`Jawaban soal latihan ${practice.code}`}
-            >
-              {(["A", "B", "C", "D"] as Option[])
-                .filter((letter) => practice.options?.[letter])
-                .map((letter) => (
-                  <label key={letter} htmlFor={`${practiceId}-${letter}`} className="flex cursor-pointer items-start gap-5 py-3 leading-6">
-                    <RadioGroupItem
-                      className="mt-1 border-foreground/60 data-checked:border-brand data-checked:bg-brand [&[data-checked]_span]:bg-black"
-                      id={`${practiceId}-${letter}`}
-                      value={letter}
-                      disabled={busy || finished || !!localResult}
-                    />
-                    <span className="flex min-w-0 items-start gap-2">
-                      <span className="shrink-0 font-semibold">{letter}.</span>
-                      <span>{practice.options?.[letter]}</span>
-                    </span>
-                  </label>
-                ))}
-            </RadioGroup>
-            {practice.answerCount === 0 && (
-              <p className="mt-4 text-sm text-muted-foreground">
-                {practice.hintCount > 0
-                  ? "Jawaban pertama akan memperbarui Performa belajar. Benar dengan petunjuk bernilai 0,5; salah bernilai 0."
-                  : "Jawaban pertama akan memperbarui Performa belajar. Benar tanpa petunjuk bernilai 1; salah bernilai 0."}
-              </p>
-            )}
-          </div>
-        )}
-        {practice?.status !== "OFFERED" && practice?.events.map((event) => (
-          <Alert key={event.id}>
-            <AlertDescription className="flex flex-col gap-2">
-              <p className="font-medium">
-                {event.kind === "HINT"
-                  ? "Petunjuk untuk soal ini"
-                  : event.isCorrect ? "Jawaban tepat" : "Jawaban belum tepat"}
-              </p>
-              {event.kind === "ANSWER" && (
-                <p className="text-xs text-muted-foreground">Pilihan {event.selectedOption}</p>
+          )}
+          {practice?.status !== "OFFERED" && practice?.events.map((event) => (
+            <Alert key={event.id}>
+              <AlertDescription className="flex flex-col gap-2">
+                <p className="font-medium">
+                  {event.kind === "HINT"
+                    ? "Petunjuk untuk soal ini"
+                    : event.isCorrect ? "Jawaban sudah tepat" : "Jawaban belum tepat"}
+                </p>
+                {event.kind === "ANSWER" && !event.isCorrect && (
+                  <p className="text-xs text-muted-foreground">Pilihan {event.selectedOption}</p>
+                )}
+                {event.kind === "HINT" && (
+                  <div className="prose prose-sm max-w-none text-foreground dark:prose-invert">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{learningFeedback(event.feedback)}</ReactMarkdown>
+                  </div>
+                )}
+                {event.kind === "HINT" && event.sources.length > 0 && (
+                  <p className="text-xs">Sumber: {event.sources.map((source) => `${source.fileName}, hal. ${source.pageNumber}`).join("; ")}</p>
+                )}
+              </AlertDescription>
+            </Alert>
+          ))}
+          {localResult && (
+            <Alert role="status" aria-live="polite">
+              <AlertDescription className="flex flex-col gap-2">
+                <p className="font-medium">{localResult.isCorrect ? "Jawaban sudah tepat" : "Jawaban belum tepat"}</p>
+                {!localResult.isCorrect && (
+                  <p className="text-xs text-muted-foreground">Pilihan {localResult.selectedOption}</p>
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
+          {showActions && (
+            <div className="flex flex-wrap gap-2">
+              {!practice && error && <Button variant="outline" disabled={busy} onClick={() => act("practice-current")}>Coba lagi</Button>}
+              {practice?.status === "OFFERED" && (
+                <>
+                  <Button disabled={busy} onClick={() => act("practice-accept")}>Mulai latihan</Button>
+                  <Button variant="ghost" disabled={busy} onClick={() => act("practice-dismiss")}>Lewati</Button>
+                </>
               )}
-              {event.kind === "HINT" && (
-                <div className="prose prose-sm max-w-none text-foreground dark:prose-invert">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{learningFeedback(event.feedback)}</ReactMarkdown>
-                </div>
+              {practice?.status === "ACTIVE" && (
+                <>
+                  <Button disabled={busy || !selectedOption} onClick={() => act("practice-answer")}>
+                    {pendingOperation === "practice-answer" && !localResult && <Loader2 className="animate-spin" />}
+                    {localResult?.failed ? "Kirim ulang jawaban" : practice.answerCount > 0 ? "Coba lagi" : "Kirim jawaban"}
+                  </Button>
+                  <Button variant="outline" disabled={busy || !!localResult || practice.hintCount >= 1} onClick={() => act("practice-hint")}>Minta Petunjuk</Button>
+                </>
               )}
-              {event.kind === "HINT" && event.sources.length > 0 && (
-                <p className="text-xs">Sumber: {event.sources.map((source) => `${source.fileName}, hal. ${source.pageNumber}`).join("; ")}</p>
-              )}
-            </AlertDescription>
-          </Alert>
-        ))}
-        {localResult && (
-          <Alert role="status" aria-live="polite">
-            <AlertDescription className="flex flex-col gap-2">
-              <p className="font-medium">{localResult.isCorrect ? "Jawaban tepat" : "Jawaban belum tepat"}</p>
-              <p className="text-xs text-muted-foreground">Pilihan {localResult.selectedOption}</p>
-              <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                {!localResult.failed && <Loader2 className="size-3 animate-spin" />}
-                {localResult.failed
-                  ? "Penyimpanan belum terkonfirmasi. Kirim ulang jawaban yang sama."
-                  : "Menyimpan jawaban..."}
-              </p>
-            </AlertDescription>
-          </Alert>
-        )}
-        {showActions && (
-          <div className="flex flex-wrap gap-2">
-            {!practice && error && <Button variant="outline" disabled={busy} onClick={() => act("practice-current")}>Coba lagi</Button>}
-            {practice?.status === "OFFERED" && (
-              <>
-                <Button disabled={busy} onClick={() => act("practice-accept")}>Mulai latihan</Button>
-                <Button variant="ghost" disabled={busy} onClick={() => act("practice-dismiss")}>Lewati</Button>
-              </>
-            )}
-            {practice?.status === "ACTIVE" && (
-              <>
-                <Button disabled={busy || !selectedOption} onClick={() => act("practice-answer")}>
-                  {pendingOperation === "practice-answer" && !localResult && <Loader2 className="animate-spin" />}
-                  {localResult?.failed ? "Kirim ulang jawaban" : practice.answerCount > 0 ? "Coba lagi" : "Kirim jawaban"}
-                </Button>
-                <Button variant="outline" disabled={busy || !!localResult || practice.hintCount >= 1} onClick={() => act("practice-hint")}>Minta Petunjuk</Button>
-              </>
-            )}
-          </div>
-        )}
-        {pendingOperation === "practice-hint" && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status" aria-live="polite">
-            <Loader2 className="size-4 animate-spin" />
-            Sedang menyiapkan petunjuk...
-          </div>
-        )}
-      </CardContent>
-    </Card>
+            </div>
+          )}
+          {pendingOperation === "practice-hint" && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status" aria-live="polite">
+              <Loader2 className="size-4 animate-spin" />
+              Sedang menyiapkan petunjuk...
+            </div>
+          )}
+        </CardContent>
+      </Card>
+      {localResult && (
+        <div className="mt-3 flex items-center gap-2 py-1 text-sm text-muted-foreground" role="status" aria-live="polite">
+          {!localResult.failed && <Loader2 className="size-4 animate-spin" />}
+          {localResult.failed
+            ? "Penyimpanan belum terkonfirmasi. Kirim ulang jawaban yang sama."
+            : "Sedang menyimpan jawaban..."}
+        </div>
+      )}
+    </>
   );
 }
