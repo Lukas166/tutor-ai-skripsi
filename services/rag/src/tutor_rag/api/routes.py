@@ -1,19 +1,18 @@
 import json
 import logging
 from collections.abc import Iterator
+from queue import Queue
+from threading import Thread
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
 from tutor_rag.api.dependencies import Pipeline, authorize
 from tutor_rag.contracts.rag import (
-    AvatarExpression,
-    AvatarExpressionRequest,
     GenerateRequest,
     PreparedAnswer,
     PrepareRequest,
 )
-from tutor_rag.rag.avatar import choose_expression
 from tutor_rag.rag.pipeline import RagPipeline
 
 logger = logging.getLogger(__name__)
@@ -37,6 +36,35 @@ def prepare(request: PrepareRequest, pipeline: Pipeline) -> PreparedAnswer:
         raise HTTPException(502, "Persiapan konteks RAG gagal.") from None
 
 
+def preparation_events(pipeline: RagPipeline, request: PrepareRequest) -> Iterator[str]:
+    events: Queue[dict] = Queue()
+
+    def run() -> None:
+        try:
+            prepared = pipeline.prepare(
+                request, lambda label: events.put({"type": "progress", "label": label})
+            )
+            events.put({"type": "prepared", "data": prepared.model_dump(by_alias=True)})
+        except Exception as error:
+            logger.error("Persiapan RAG gagal (%s)", type(error).__name__)
+            events.put({"type": "error", "error": "Persiapan konteks RAG gagal."})
+
+    Thread(target=run, daemon=True).start()
+    while True:
+        event = events.get()
+        yield json.dumps(event, ensure_ascii=False) + "\n"
+        if event["type"] in ("prepared", "error"):
+            return
+
+
+@internal.post("/prepare/stream")
+def prepare_stream(request: PrepareRequest, pipeline: Pipeline) -> StreamingResponse:
+    return StreamingResponse(
+        preparation_events(pipeline, request), media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @internal.post("/generate")
 def generate(request: GenerateRequest, pipeline: Pipeline) -> dict[str, str]:
     try:
@@ -44,13 +72,6 @@ def generate(request: GenerateRequest, pipeline: Pipeline) -> dict[str, str]:
     except Exception as error:
         logger.error("Generasi RAG gagal (%s)", type(error).__name__)
         raise HTTPException(502, "Generasi jawaban RAG gagal.") from None
-
-
-@internal.post("/avatar-expression")
-def avatar_expression(
-    request: AvatarExpressionRequest, pipeline: Pipeline
-) -> dict[str, AvatarExpression]:
-    return {"expression": choose_expression(request, pipeline.provider)}
 
 
 def answer_events(pipeline: RagPipeline, request: GenerateRequest) -> Iterator[str]:

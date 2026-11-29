@@ -6,7 +6,6 @@ import type {
   TutorChatSession,
   TutorOverview,
 } from "../tutor-chat-types";
-import type { TutorPanelMode } from "../tutor-chat-input";
 
 type UseTutorChatProps = {
   courseId: string;
@@ -15,7 +14,6 @@ type UseTutorChatProps = {
   onSessionChange?: (sessionId: string) => void;
   input: string;
   setInput: (value: string) => void;
-  panelMode: TutorPanelMode;
 };
 
 export function useTutorChat({
@@ -25,7 +23,6 @@ export function useTutorChat({
   onSessionChange,
   input,
   setInput,
-  panelMode,
 }: UseTutorChatProps) {
   const [overview, setOverview] = useState<TutorOverview | null>(null);
   const [chatSessions, setChatSessions] = useState<TutorChatSessionSummary[]>([]);
@@ -49,6 +46,7 @@ export function useTutorChat({
   const [loadingSession, setLoadingSession] = useState(false);
   const [creatingChat] = useState(false);
   const [sending, setSending] = useState(false);
+  const [progressLabel, setProgressLabel] = useState("Sedang menyiapkan permintaan");
   const [savingContext, setSavingContext] = useState(false);
 
   const sendingRef = useRef(false);
@@ -168,7 +166,7 @@ export function useTutorChat({
       const sessionToOpen = initialSessionId || data.welcomeSessionId;
       if (!data.pretestRequired && sessionToOpen && !activeSessionIdRef.current) {
         void loadSession(sessionToOpen);
-      } else if (silent && !data.welcomePending && data.welcomeSessionId === activeSessionIdRef.current) {
+      } else if (silent && data.welcomeSessionId === activeSessionIdRef.current) {
         // Ganti pesan pending dengan jawaban LLM tanpa mengosongkan area chat.
         void loadSession(data.welcomeSessionId, true);
       }
@@ -346,6 +344,7 @@ export function useTutorChat({
     }
 
     setInput("");
+    setProgressLabel("Sedang menyiapkan permintaan");
     setSending(true);
 
     const abortController = new AbortController();
@@ -417,7 +416,7 @@ export function useTutorChat({
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: question, responseMode: panelMode }),
+          body: JSON.stringify({ content: question }),
           signal: abortController.signal,
         }
       );
@@ -435,6 +434,8 @@ export function useTutorChat({
       let accumulatedText = "";
       let ragSources: unknown = null;
       let responseTimeMs: number | null = null;
+      let savedAiMessageId: string | null = null;
+      let savedUserMessageId: string | null = null;
       let streamDone = false;
       let eventType = "";
 
@@ -445,12 +446,12 @@ export function useTutorChat({
           const sessionId = isNewSession ? realSessionId : prev.id;
           const messages = prev.messages.map((msg) => {
             if (msg.id === pendingMessage.id) {
-              return { ...msg, id: `user-${Date.now()}` };
+              return { ...msg, id: savedUserMessageId ?? `user-${Date.now()}` };
             }
             if (msg.id === streamingAiMessage.id) {
               return {
                 ...msg,
-                id: `ai-${Date.now()}`,
+                id: savedAiMessageId ?? `ai-${Date.now()}`,
                 content: accumulatedText,
                 ragSources,
                 responseTimeMs,
@@ -479,8 +480,11 @@ export function useTutorChat({
       const handleStreamEvent = (type: string, rawData: string) => {
         let data: {
           text?: string;
+          label?: string;
           ragSources?: unknown;
           responseTimeMs?: number | null;
+          aiMessageId?: string;
+          userMessageId?: string;
           error?: string;
         };
 
@@ -488,6 +492,11 @@ export function useTutorChat({
           data = JSON.parse(rawData);
         } catch {
           throw new Error("Respons Tutor AI tidak valid");
+        }
+
+        if (type === "progress" && data.label) {
+          setProgressLabel(data.label);
+          return;
         }
 
         if (type === "text") {
@@ -510,6 +519,8 @@ export function useTutorChat({
         if (type === "metadata") {
           ragSources = data.ragSources;
           responseTimeMs = data.responseTimeMs ?? null;
+          savedAiMessageId = data.aiMessageId ?? null;
+          savedUserMessageId = data.userMessageId ?? null;
           return;
         }
 
@@ -583,6 +594,7 @@ export function useTutorChat({
     loadingSession,
     creatingChat,
     sending,
+    progressLabel,
     savingContext,
     
     renamingSessionId,

@@ -4,6 +4,7 @@ import { assessmentProxy } from "@/lib/assessment/python-client";
 import { lmsAssessmentRequest } from "@/lib/assessment/lms-request";
 import { requireMahasiswa, type RouteContext } from "@/lib/api-utils";
 import { ensurePracticeFollowup, preparePracticeFollowup } from "@/lib/tutor-ai/service";
+import { changePracticeStatus, readPracticeSession } from "@/lib/assessment/practice-session";
 
 const schema = z
   .object({
@@ -29,28 +30,32 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   const { operation, ...body } = parsed.data;
   const courseId = (await context.params).id;
-  const response = await assessmentProxy(request, courseId, operation, body);
+  const { error, session } = await requireMahasiswa(request);
+  if (error) return error;
+  const studentId = session!.user.id;
+  if (operation === "practice-current" || operation === "practice-accept"
+    || operation === "practice-dismiss") {
+    const practice = await readPracticeSession(studentId, courseId, body.practiceId);
+    if (!practice) return NextResponse.json({ error: "Latihan tidak ditemukan atau akses tidak tersedia." }, { status: 404 });
+    const data = operation === "practice-current" ? practice : await changePracticeStatus(
+      studentId, courseId, practice, operation === "practice-accept" ? "ACTIVE" : "DISMISSED",
+    );
+    return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
+  }
+  const response = await assessmentProxy(request, courseId, operation, body, studentId);
   if (response.ok && operation === "practice-answer" && body.requestId) {
-    const { session } = await requireMahasiswa(request);
-    if (session) {
-      const studentId = session.user.id;
       const followupInput = {
         courseId, userId: studentId, practiceId: body.practiceId,
         requestId: body.requestId,
       };
-      const pending = await ensurePracticeFollowup(followupInput).catch((error) => {
-        console.error("Tutor practice follow-up could not be queued", error);
-        return null;
-      });
       after(async () => {
         try {
-          const item = pending ?? await ensurePracticeFollowup(followupInput);
+          const item = await ensurePracticeFollowup(followupInput);
           if (item) await preparePracticeFollowup(courseId, studentId, item.eventId);
         } catch (error) {
           console.error("Tutor practice follow-up generation failed", error);
         }
       });
-    }
   }
   return response;
 }

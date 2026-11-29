@@ -18,6 +18,12 @@ const preparedSchema = z.object({
   }).nullable().optional(),
 });
 
+const preparationEventSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("progress"), label: z.string() }),
+  z.object({ type: z.literal("prepared"), data: preparedSchema }),
+  z.object({ type: z.literal("error"), error: z.string() }),
+]);
+
 export type RetrievedChunk = z.infer<typeof chunkSchema>;
 
 export type PrepareRagInput = {
@@ -28,7 +34,7 @@ export type PrepareRagInput = {
   selectedMaterialIds: string[];
   activeMaterials: { id: string; title: string; fileName: string }[];
   history: { senderType: string; content: string }[];
-  responseMode: "chat" | "avatar";
+  responseMode: "chat";
   purpose?: "answer" | "welcome" | "practice_followup";
   practiceEventId?: string;
 };
@@ -55,9 +61,39 @@ async function pythonRequest(path: string, body: unknown, signal?: AbortSignal) 
   return response;
 }
 
-export async function preparePythonRag(input: PrepareRagInput, signal?: AbortSignal) {
-  const response = await pythonRequest("/v1/prepare", input, signal);
-  return preparedSchema.parse(await response.json());
+export async function preparePythonRag(
+  input: PrepareRagInput, signal?: AbortSignal,
+  onProgress?: (label: string) => void | Promise<void>,
+) {
+  if (!onProgress) {
+    const response = await pythonRequest("/v1/prepare", input, signal);
+    return preparedSchema.parse(await response.json());
+  }
+  const response = await pythonRequest("/v1/prepare/stream", input, signal);
+  if (!response.body) throw new Error("Stream persiapan RAG kosong.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      if (done && buffer.trim()) lines.push(buffer);
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = preparationEventSchema.parse(JSON.parse(line));
+        if (event.type === "error") throw new Error(event.error);
+        if (event.type === "prepared") return event.data;
+        await onProgress(event.label);
+      }
+      if (done) throw new Error("Stream persiapan RAG terputus.");
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }
 
 export async function recordPythonStudy(input: {
@@ -71,22 +107,6 @@ export async function generatePythonAnswer(input: GenerateInput) {
     systemInstruction: input.systemInstruction, prompt: input.prompt,
   }, input.signal);
   return z.object({ text: z.string() }).parse(await response.json()).text;
-}
-
-export async function getPythonAvatarExpression(input: {
-  answer: string;
-  question: string;
-  responseMode: "chat" | "avatar";
-}) {
-  if (input.responseMode !== "avatar") return "neutral" as const;
-  try {
-    const response = await pythonRequest("/v1/avatar-expression", input);
-    return z.object({ expression: z.enum(["neutral", "happy", "concerned"]) })
-      .parse(await response.json()).expression;
-  } catch {
-    // Kegagalan metadata ekspresi tidak membatalkan jawaban RAG yang sudah berhasil.
-    return "neutral" as const;
-  }
 }
 
 const streamEventSchema = z.discriminatedUnion("type", [

@@ -63,7 +63,7 @@ class GeminiProvider:
         )
 
     def generate(self, request: GenerateRequest) -> str:
-        # Jawaban chat/avatar dan inferensi ekspresi memakai jalur generasi Python yang sama.
+        # Jawaban chat memakai jalur generasi Python yang sama.
         with self._client(60_000) as client:
             response = client.models.generate_content(
                 model=self.settings.gemini_chat_model or "gemini-3.5-flash",
@@ -93,7 +93,7 @@ class GeminiProvider:
         return response.text
 
     def stream(self, request: GenerateRequest) -> Iterator[str]:
-        # Generator mengirim teks bertahap; instruksi gaya chat/avatar sudah ada pada prompt.
+        # Generator mengirim teks bertahap; instruksi gaya chat sudah ada pada prompt.
         # Context manager membatasi umur koneksi upstream selama iterasi berlangsung.
         with self._client(60_000) as client:
             for chunk in client.models.generate_content_stream(

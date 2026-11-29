@@ -59,12 +59,16 @@ class PracticeService:
         self.course_id = course_id
         self.settings = settings
         self.assessment = AssessmentService(connection, student_id, course_id)
+        self._pretest_checked = False
 
     def require_pretest(self) -> None:
+        if self._pretest_checked:
+            return
         self.assessment.require_access()
         pretest = self.assessment.attempt()
         if not pretest or pretest["status"] != "SUBMITTED":
             raise HTTPException(409, "Selesaikan pre-test sebelum belajar dan berlatih.")
+        self._pretest_checked = True
 
     def offer(self, indicator_id: str, chat_session_id: str) -> str | None:
         self.require_pretest()
@@ -153,8 +157,8 @@ class PracticeService:
             raise HTTPException(404, "Latihan tidak ditemukan.")
         return row
 
-    def current(self, practice_id: str) -> dict:
-        row = self.owned(practice_id)
+    def current(self, practice_id: str, row: dict | None = None) -> dict:
+        row = row if row is not None else self.owned(practice_id)
         snapshot = row["questionSnapshot"]
         if not has_four_options(snapshot):
             raise HTTPException(
@@ -190,7 +194,8 @@ class PracticeService:
                     'UPDATE practice_session SET status=%s,"updatedAt"=NOW() WHERE id=%s',
                     (status, practice_id),
                 )
-        return self.current(practice_id)
+                row["status"] = status
+        return self.current(practice_id, row)
 
     def guidance(self, row: dict) -> tuple[str, list[dict]]:
         context = self.connection.execute(
@@ -267,7 +272,7 @@ class PracticeService:
                 (practice_id, request_id),
             ).fetchone()
             if duplicate:
-                return self.current(practice_id)
+                return self.current(practice_id, row)
             if row["status"] != "ACTIVE":
                 raise HTTPException(
                     409,
@@ -289,6 +294,7 @@ class PracticeService:
                     'UPDATE practice_session SET "hintCount"=%s,"updatedAt"=NOW() WHERE id=%s',
                     (hints, practice_id),
                 )
+                row["hintCount"] = hints
             else:
                 if selected_option not in row["questionSnapshot"]["options"]:
                     raise HTTPException(422, "Pilihan tidak tersedia pada soal ini.")
@@ -328,6 +334,8 @@ class PracticeService:
                     'status=%s,"updatedAt"=NOW() WHERE id=%s',
                     ("COMPLETED" if correct else "ACTIVE", practice_id),
                 )
+                row["answerCount"] += 1
+                row["status"] = "COMPLETED" if correct else "ACTIVE"
                 # Penilaian kartu selesai tanpa menunggu LLM. Pembahasan jawaban
                 # diberikan oleh balasan Tutor AI berikutnya di luar transaksi ini.
                 feedback = "Jawaban tepat." if correct else "Jawaban belum tepat."
@@ -353,4 +361,4 @@ class PracticeService:
                 ),
             )
             record_study(self.connection, self.student_id, self.course_id)
-        return self.current(practice_id)
+        return self.current(practice_id, row)

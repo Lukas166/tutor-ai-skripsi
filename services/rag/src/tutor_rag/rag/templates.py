@@ -50,7 +50,6 @@ istilah penilaian internal. Kartu menampilkan hasil; pembahasan ada pada chat in
 Jika status server menyatakan post-test tersedia, mahasiswa boleh memilih melanjutkan
 belajar atau membuka post-test."""
 
-AVATAR_INSTRUCTION = "Sampaikan jawaban secara alami untuk diucapkan avatar. Pertahankan isi dan ketepatan rujukan; gunakan kalimat yang mudah didengar."
 
 CHAT_INSTRUCTION = """Format jawaban chat dengan Markdown yang rapi sesuai kebutuhan pertanyaan.
 Gunakan paragraf untuk jawaban biasa. Gunakan daftar untuk langkah atau perbandingan singkat,

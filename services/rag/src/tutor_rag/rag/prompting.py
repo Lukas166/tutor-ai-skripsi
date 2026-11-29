@@ -5,7 +5,6 @@ from tutor_rag.core.config import (
     MAX_HISTORY_MESSAGES,
 )
 from tutor_rag.rag.templates import (
-    AVATAR_INSTRUCTION,
     CHAT_INSTRUCTION,
     FOLLOWUP_INSTRUCTION,
     SYSTEM_INSTRUCTION,
@@ -26,9 +25,7 @@ def build_system_instruction(request: PrepareRequest) -> str:
             if request.purpose == "welcome" and request.user.name else ""
         ),
     )
-    instruction += "\n\n" + (
-        AVATAR_INSTRUCTION if request.response_mode == "avatar" else CHAT_INSTRUCTION
-    )
+    instruction += "\n\n" + CHAT_INSTRUCTION
     if request.purpose == "welcome":
         instruction += "\n\n" + WELCOME_INSTRUCTION
     elif request.purpose == "practice_followup":

@@ -1,6 +1,6 @@
 import type { Prisma } from "@/app/generated/prisma/client";
 import prisma from "@/lib/prisma";
-import { posttestAvailability, readLearningProgress } from "./progress";
+import { mergeLearningProgress, posttestAvailability, readLearningProgress } from "./progress";
 
 type Kind = "PRE" | "POST";
 type Option = "A" | "B" | "C" | "D";
@@ -229,7 +229,7 @@ export async function submitAssessment(
 }
 
 export async function studentProfile(studentId: string, courseId: string) {
-  const [course, config, attempt, topics, progress] = await Promise.all([
+  const [course, config, attempt, topics, savedProgress] = await Promise.all([
     prisma.course.findUnique({ where: { id: courseId }, select: { id: true, title: true } }),
     prisma.courseLearningConfig.findUnique({ where: { courseId } }),
     publicAttempt(studentId, courseId, "PRE"),
@@ -239,10 +239,16 @@ export async function studentProfile(studentId: string, courseId: string) {
         include: { concept: { select: { name: true } },
           profiles: { where: { studentId, courseId } } } } },
     }),
-    readLearningProgress(studentId, courseId),
+    prisma.studentLearningProgress.findUnique({
+      where: { studentId_courseId: { studentId, courseId } },
+      select: { progressSnapshot: true },
+    }),
   ]);
   if (!config || !course)
     throw new AssessmentError(404, "Domain pembelajaran belum tersedia untuk mata kuliah ini.");
+  const progress = mergeLearningProgress(
+    topics.flatMap((topic) => topic.indicators), savedProgress?.progressSnapshot,
+  );
   const stages = new Map(progress.indicators.map((item) => [item.indicatorId, item]));
   const mappedTopics = topics.map((topic) => {
     const indicators = topic.indicators.map((indicator) => {

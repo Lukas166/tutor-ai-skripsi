@@ -43,7 +43,14 @@ export async function readLearningProgress(
       orderBy: [{ topic: { orderNumber: "asc" } }, { code: "asc" }],
     }),
   ]);
-  const saved = row?.progressSnapshot as LearningProgress | null | undefined;
+  return mergeLearningProgress(indicators, row?.progressSnapshot);
+}
+
+export function mergeLearningProgress(indicators: {
+  id: string; code: string; topicId: string;
+  profiles: { initialScore: number; currentScore: number }[];
+}[], snapshot: unknown): LearningProgress {
+  const saved = snapshot as LearningProgress | null | undefined;
   const savedById = new Map(
     Array.isArray(saved?.indicators)
       ? saved.indicators.map((indicator) => [indicator.indicatorId, indicator])

@@ -5,13 +5,11 @@ import {
   recordPythonStudy,
   generatePythonAnswer,
   streamPythonAnswer,
-  getPythonAvatarExpression,
   type RetrievedChunk,
 } from "@/lib/rag/python-client";
 
 type AcademicLevel = "S1" | "S2" | "S3";
-type TutorResponseMode = "chat" | "avatar";
-type AvatarExpression = "neutral" | "happy" | "concerned";
+type TutorResponseMode = "chat";
 
 type TutorUser = {
   id: string;
@@ -334,140 +332,8 @@ function toRagSource(chunk: RetrievedChunk): RagSource {
   };
 }
 
-const LATEX_SPOKEN_REPLACEMENTS: Array<[RegExp, string]> = [
-  [/\\left|\\right/g, ""],
-  [/\\cdot|\\times/g, " kali "],
-  [/\\div/g, " dibagi "],
-  [/\\pm/g, " plus atau minus "],
-  [/\\leq?|≤/g, " kurang dari atau sama dengan "],
-  [/\\geq?|≥/g, " lebih dari atau sama dengan "],
-  [/\\neq|≠/g, " tidak sama dengan "],
-  [/\\approx|≈/g, " kira-kira sama dengan "],
-  [/\\infty|∞/g, " tak hingga "],
-  [/\\pi|π/g, " pi "],
-  [/\\alpha|α/g, " alfa "],
-  [/\\beta|β/g, " beta "],
-  [/\\gamma|γ/g, " gamma "],
-  [/\\delta|δ/g, " delta "],
-  [/\\theta|θ/g, " teta "],
-  [/\\lambda|λ/g, " lambda "],
-  [/\\mu|μ/g, " miu "],
-  [/\\sigma|σ/g, " sigma "],
-  [/\\omega|ω/g, " omega "],
-];
-
-function replaceNestedLatex(
-  value: string,
-  pattern: RegExp,
-  replacement: (...groups: string[]) => string
-) {
-  let result = value;
-
-  for (let index = 0; index < 8; index += 1) {
-    let replaced = false;
-    result = result.replace(pattern, (...args: unknown[]) => {
-      replaced = true;
-      const groups = args.slice(1, -2).map(String);
-      return replacement(...groups);
-    });
-    if (!replaced) break;
-  }
-
-  return result;
-}
-
-function verbalizeMathExpression(expression: string): string {
-  let spoken = expression.trim();
-
-  spoken = replaceNestedLatex(
-    spoken,
-    /\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,
-    (numerator, denominator) =>
-      `${verbalizeMathExpression(numerator)} dibagi ${verbalizeMathExpression(denominator)}`
-  );
-  spoken = replaceNestedLatex(
-    spoken,
-    /\\sqrt\s*\[([^\[\]]+)\]\s*\{([^{}]*)\}/g,
-    (degree, value) =>
-      `akar pangkat ${verbalizeMathExpression(degree)} dari ${verbalizeMathExpression(value)}`
-  );
-  spoken = replaceNestedLatex(
-    spoken,
-    /\\sqrt\s*\{([^{}]*)\}/g,
-    (value) => `akar dari ${verbalizeMathExpression(value)}`
-  );
-
-  spoken = spoken
-    .replace(
-      /\\sum\s*_\{([^{}]+)\}\s*\^\{([^{}]+)\}/g,
-      (_, from: string, to: string) =>
-        `jumlah dari ${verbalizeMathExpression(from)} sampai ${verbalizeMathExpression(to)}`
-    )
-    .replace(
-      /\\int\s*_\{([^{}]+)\}\s*\^\{([^{}]+)\}/g,
-      (_, from: string, to: string) =>
-        `integral dari ${verbalizeMathExpression(from)} sampai ${verbalizeMathExpression(to)}`
-    )
-    .replace(/\\sum/g, " jumlah ")
-    .replace(/\\int/g, " integral ")
-    .replace(/\\text\s*\{([^{}]*)\}/g, " $1 ")
-    .replace(/\^\{([^{}]+)\}/g, (_, power: string) => ` pangkat ${power} `)
-    .replace(/\^(-?\d+|[a-zA-Z])/g, " pangkat $1 ")
-    .replace(/_\{([^{}]+)\}/g, (_, index: string) => ` indeks ${index} `)
-    .replace(/_(-?\d+|[a-zA-Z])/g, " indeks $1 ");
-
-  for (const [pattern, replacement] of LATEX_SPOKEN_REPLACEMENTS) {
-    spoken = spoken.replace(pattern, replacement);
-  }
-
-  return spoken
-    .replace(/\\[a-zA-Z]+/g, " ")
-    .replace(/[{}]/g, " ")
-    .replace(/\(/g, " buka kurung ")
-    .replace(/\)/g, " tutup kurung ")
-    .replace(/=/g, " sama dengan ")
-    .replace(/\+/g, " ditambah ")
-    .replace(/−|-/g, " dikurangi ")
-    .replace(/\*/g, " kali ")
-    .replace(/\//g, " dibagi ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function buildAvatarSpokenText(answer: string) {
-  return answer
-    .replace(/```[\s\S]*?```/g, "Bagian kode dapat dilihat pada layar.")
-    .replace(/\$\$([\s\S]*?)\$\$/g, (_, formula: string) =>
-      verbalizeMathExpression(formula)
-    )
-    .replace(/\$([^$\n]+)\$/g, (_, formula: string) =>
-      verbalizeMathExpression(formula)
-    )
-    .replace(/`([^`]+)`/g, "$1")
-    .replace(/!\[(.*?)\]\((.*?)\)/g, "Gambar dapat dilihat pada layar.")
-    .replace(/\[(.*?)\]\((.*?)\)/g, "$1")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/[*_#>~|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function buildAvatarRagSources(
-  chunks: RetrievedChunk[],
-  avatarExpression: AvatarExpression,
-  responseMode: TutorResponseMode,
-  reason?: string,
-  spokenText?: string,
-  adaptive?: Prisma.InputJsonValue | null
-) {
-  return {
-    avatarExpression,
-    responseMode,
-    reason: reason ?? null,
-    sources: chunks.map(toRagSource),
-    spokenText: spokenText ? buildAvatarSpokenText(spokenText) : null,
-    adaptive: adaptive ?? null,
-  };
+function buildRagSources(chunks: RetrievedChunk[], adaptive?: Prisma.InputJsonValue | null) {
+  return { sources: chunks.map(toRagSource), adaptive: adaptive ?? null };
 }
 
 async function prepareTutorAnswer(input: {
@@ -480,6 +346,7 @@ async function prepareTutorAnswer(input: {
   readyMaterials: ReadyMaterial[];
   responseMode: TutorResponseMode;
   signal?: AbortSignal;
+  onProgress?: (label: string) => void | Promise<void>;
 }) {
   const history = await prisma.aiChatMessage.findMany({
     where: {
@@ -504,7 +371,7 @@ async function prepareTutorAnswer(input: {
     activeMaterials,
     history: chronologicalHistory,
     responseMode: input.responseMode,
-  }, input.signal);
+  }, input.signal, input.onProgress);
 }
 
 async function createAiMessage(input: {
@@ -601,13 +468,19 @@ async function createTutorWelcome(courseId: string, userId: string) {
   const { course, user } = await getTutorAccess(courseId, userId);
 
   const readyMaterials = await listReadyMaterialsForCourse(courseId);
-  // LLM melengkapi pesan yang sudah terlihat sebagai balasan sedang diproses.
+  const reportProgress = async (progressLabel: string) => {
+    await prisma.aiChatMessage.updateMany({
+      where: { id: marker.id },
+      data: { ragSources: { welcome: true, pending: true, progressLabel } },
+    });
+  };
   const prepared = await preparePythonRag({
     course, user, purpose: "welcome",
     question: "Mulai pembelajaran terpandu dari hasil pre-test dan Student Profile awal.",
     selectedMaterialIds: readyMaterials.map((material) => material.id),
     activeMaterials: readyMaterials, history: [], responseMode: "chat",
-  });
+  }, undefined, reportProgress);
+  await reportProgress("Sedang menyiapkan jawaban akhir");
   const requiredCodes = prepared.adaptive?.requiredWelcomeCodes ?? knownCodes;
   let answer = await generatePythonAnswer(prepared);
   if (!coversIndicators(answer, requiredCodes)) {
@@ -621,7 +494,7 @@ async function createTutorWelcome(courseId: string, userId: string) {
   if (!coversIndicators(answer, requiredCodes))
     throw new Error("Tutor AI belum mencakup seluruh indikator Student Profile.");
   const metadata = {
-    ...buildAvatarRagSources(prepared.chunks, "neutral", "chat", undefined, undefined,
+    ...buildRagSources(prepared.chunks,
       prepared.adaptive as Prisma.InputJsonValue | null),
     welcome: true,
   };
@@ -702,7 +575,7 @@ async function createPracticeFollowup(courseId: string, userId: string, eventId:
   if (!pending || pending.content.trim()) return;
 
   const { course, user } = await getTutorAccess(courseId, userId);
-  const [readyMaterials, history, lastAiMessage] = await Promise.all([
+  const [readyMaterials, history] = await Promise.all([
     listReadyMaterialsForCourse(courseId),
     prisma.aiChatMessage.findMany({
       where: { aiChatSessionId: practice.chatSessionId,
@@ -710,29 +583,25 @@ async function createPracticeFollowup(courseId: string, userId: string, eventId:
       select: { senderType: true, content: true },
       orderBy: { createdAt: "desc" }, take: MAX_HISTORY_MESSAGES,
     }),
-    prisma.aiChatMessage.findFirst({
-      where: { aiChatSessionId: practice.chatSessionId,
-        senderType: "ai", content: { not: "" } },
-      select: { ragSources: true }, orderBy: { createdAt: "desc" },
-    }),
   ]);
-  const responseMode = (
-    lastAiMessage?.ragSources as { responseMode?: string } | null
-  )?.responseMode === "avatar" ? "avatar" : "chat";
+  const responseMode = "chat" as const;
+  const reportProgress = async (progressLabel: string) => {
+    await prisma.aiChatMessage.updateMany({
+      where: { id: pending.id, content: "" },
+      data: { ragSources: { practiceEventId: eventId, pending: true, progressLabel } },
+    });
+  };
   const prepared = await preparePythonRag({
     course, user, purpose: "practice_followup", practiceEventId: eventId,
     chatSessionId: practice.chatSessionId,
     question: "Berikan tanggapan singkat atas jawaban latihan dan arah belajar berikutnya.",
     selectedMaterialIds: readyMaterials.map((material) => material.id),
     activeMaterials: readyMaterials, history: history.reverse(), responseMode,
-  });
+  }, undefined, reportProgress);
+  await reportProgress("Sedang menyiapkan jawaban akhir");
   const answer = await generatePythonAnswer(prepared);
-  const avatarExpression = await getPythonAvatarExpression({
-    answer, question: "Tanggapan atas hasil latihan", responseMode,
-  });
   const metadata = {
-    ...buildAvatarRagSources(prepared.chunks, avatarExpression, responseMode,
-      undefined, responseMode === "avatar" ? answer : undefined,
+    ...buildRagSources(prepared.chunks,
       prepared.adaptive as Prisma.InputJsonValue | null),
     practiceEventId: eventId,
   };
@@ -999,23 +868,10 @@ export async function askTutor(input: {
     throw error;
   }
 
-  const avatarExpression = await getPythonAvatarExpression({
-    answer,
-    question,
-    responseMode,
-  });
-
   await createAiMessage({
     aiChatSessionId: input.sessionId,
     content: answer,
-    ragSources: buildAvatarRagSources(
-      chunks,
-      avatarExpression,
-      responseMode,
-      undefined,
-      responseMode === "avatar" ? answer : undefined,
-      adaptive
-    ),
+    ragSources: buildRagSources(chunks, adaptive),
     responseTimeMs: Date.now() - startTime,
   });
   await prisma.aiChatSession.update({
@@ -1081,30 +937,6 @@ export async function askTutorStream(input: {
     );
   }
 
-  // --- Embedding + RAG retrieval (same as askTutor) ---
-  let chunks: RetrievedChunk[];
-  let systemInstruction: string;
-  let prompt: string;
-  let adaptive: Prisma.InputJsonValue | null = null;
-
-  try {
-    throwIfAborted();
-    const prepared = await prepareTutorAnswer({
-      course, user, question, sessionId: input.sessionId, userMessageId: userMessage.id,
-      selectedMaterialIds, readyMaterials, responseMode, signal: input.signal,
-    });
-    chunks = prepared.chunks;
-    systemInstruction = prepared.systemInstruction;
-    prompt = prepared.prompt;
-    adaptive = prepared.adaptive ?? null;
-    throwIfAborted();
-  } catch (error) {
-    await prisma.aiChatMessage.delete({ where: { id: userMessage.id } });
-    throw error;
-  }
-
-  // --- Stream the LLM response ---
-  const capturedChunks = chunks;
   return new ReadableStream({
     async start(controller) {
       let fullAnswer = "";
@@ -1122,7 +954,20 @@ export async function askTutorStream(input: {
 
       try {
         throwIfAborted();
-        const stream = streamPythonAnswer({ systemInstruction, prompt, signal: input.signal });
+        const progress = (label: string) => {
+          if (!closed) controller.enqueue(sseEvent("progress", { label }));
+        };
+        progress("Sedang menyiapkan konteks percakapan");
+        const prepared = await prepareTutorAnswer({
+          course, user, question, sessionId: input.sessionId, userMessageId: userMessage.id,
+          selectedMaterialIds, readyMaterials, responseMode, signal: input.signal,
+          onProgress: progress,
+        });
+        const chunks = prepared.chunks;
+        const adaptive = prepared.adaptive as Prisma.InputJsonValue | null;
+        throwIfAborted();
+        progress("Sedang menyiapkan jawaban akhir");
+        const stream = streamPythonAnswer({ ...prepared, signal: input.signal });
         for await (const textChunk of stream) {
           throwIfAborted();
           fullAnswer += textChunk;
@@ -1134,22 +979,10 @@ export async function askTutorStream(input: {
 
         if (!fullAnswer.trim()) throw new Error("Tutor AI tidak menghasilkan jawaban.");
 
-        const avatarExpression = await getPythonAvatarExpression({
-          answer: fullAnswer.trim(),
-          question,
-          responseMode,
-        });
-        const ragSources = buildAvatarRagSources(
-          capturedChunks,
-          avatarExpression,
-          responseMode,
-          undefined,
-          responseMode === "avatar" ? fullAnswer.trim() : undefined,
-          adaptive
-        );
+        const ragSources = buildRagSources(chunks, adaptive);
         const responseTimeMs = Date.now() - startTime;
 
-        await createAiMessage({
+        const savedMessage = await createAiMessage({
           aiChatSessionId: input.sessionId,
           content: fullAnswer.trim(),
           ragSources: ragSources as unknown as Prisma.InputJsonValue,
@@ -1161,7 +994,9 @@ export async function askTutorStream(input: {
         });
 
         if (!closed) {
-          controller.enqueue(sseEvent("metadata", { ragSources, responseTimeMs }));
+          controller.enqueue(sseEvent("metadata", {
+            ragSources, responseTimeMs, aiMessageId: savedMessage.id, userMessageId: userMessage.id,
+          }));
           controller.enqueue(sseEvent("done", { sessionId: input.sessionId }));
         }
       } catch (err) {

@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { assessmentRequest, type Option } from "@/components/assessment/types";
 
@@ -47,15 +47,17 @@ function learningFeedback(feedback: string) {
     .trim();
 }
 
-export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChange }: {
+export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChange, tutorBusy = false }: {
   courseId: string;
   practiceId: string;
-  onAnswered?: () => void;
+  onAnswered?: () => void | Promise<void>;
+  tutorBusy?: boolean;
   onLockChange?: (practiceId: string, locked: boolean) => void;
 }) {
   const [practice, setPractice] = useState<Practice | null>(null);
   const [option, setOption] = useState<Option | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pendingOperation, setPendingOperation] = useState<string | null>(null);
+  const busy = pendingOperation !== null || tutorBusy;
   const [error, setError] = useState("");
   const locked = useRef(false);
   const requestIds = useRef<Record<string, string>>({});
@@ -76,13 +78,18 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
   }, [url, practiceId, onLockChange]);
 
   async function act(operation: string) {
-    if (locked.current) return;
+    if (locked.current || tutorBusy) return;
     locked.current = true;
-    setBusy(true);
+    setPendingOperation(operation);
     setError("");
     const key = operation + (operation === "practice-answer" ? selectedOption : "");
     const requestId = requestIds.current[key] ?? crypto.randomUUID();
     requestIds.current[key] = requestId;
+    const previousPractice = practice;
+    if (operation === "practice-accept" && practice?.question && practice.options) {
+      setPractice({ ...practice, status: "ACTIVE" });
+      onLockChange?.(practiceId, practice.answerCount === 0);
+    }
     try {
       const data = await assessmentRequest<Practice>(url, "POST", {
         operation, practiceId, requestId,
@@ -92,19 +99,26 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
       onLockChange?.(practiceId, data.status === "ACTIVE" && data.answerCount === 0);
       if (operation === "practice-answer") {
         // Biarkan pilihan tetap tampak saat chat memproses pembahasan.
-        onAnswered?.();
+        setPendingOperation("practice-followup");
+        await onAnswered?.();
       }
       delete requestIds.current[key];
     } catch (cause) {
+      if (operation === "practice-accept" && previousPractice) {
+        setPractice(previousPractice);
+        onLockChange?.(practiceId, previousPractice.status === "ACTIVE" && previousPractice.answerCount === 0);
+      }
       setError(cause instanceof Error ? cause.message : "Latihan belum dapat diproses.");
     } finally {
       locked.current = false;
-      setBusy(false);
+      setPendingOperation(null);
     }
   }
 
   if (practice?.status === "DISMISSED" && !practice.answerCount && !practice.hintCount) return null;
   const finished = practice?.status === "COMPLETED" || practice?.status === "DISMISSED";
+  const showActions = (!practice && !!error)
+    || practice?.status === "OFFERED" || practice?.status === "ACTIVE";
 
   return (
     <Card className="mt-5">
@@ -183,25 +197,33 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
             </AlertDescription>
           </Alert>
         ))}
+        {showActions && (
+          <div className="flex flex-wrap gap-2">
+            {!practice && error && <Button variant="outline" disabled={busy} onClick={() => act("practice-current")}>Coba lagi</Button>}
+            {practice?.status === "OFFERED" && (
+              <>
+                <Button disabled={busy} onClick={() => act("practice-accept")}>Mulai latihan</Button>
+                <Button variant="ghost" disabled={busy} onClick={() => act("practice-dismiss")}>Lewati</Button>
+              </>
+            )}
+            {practice?.status === "ACTIVE" && (
+              <>
+                <Button disabled={busy || !selectedOption} onClick={() => act("practice-answer")}>
+                  {pendingOperation === "practice-answer" && <Loader2 className="animate-spin" />}
+                  {practice.answerCount > 0 ? "Coba lagi" : "Kirim jawaban"}
+                </Button>
+                <Button variant="outline" disabled={busy || practice.hintCount >= 1} onClick={() => act("practice-hint")}>Minta Petunjuk</Button>
+              </>
+            )}
+          </div>
+        )}
+        {pendingOperation === "practice-hint" && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status" aria-live="polite">
+            <Loader2 className="size-4 animate-spin" />
+            Sedang menyiapkan petunjuk...
+          </div>
+        )}
       </CardContent>
-      <CardFooter className="flex flex-wrap gap-2">
-        {!practice && <Button variant="outline" disabled={busy} onClick={() => act("practice-current")}>Coba lagi</Button>}
-        {practice?.status === "OFFERED" && (
-          <>
-            <Button disabled={busy} onClick={() => act("practice-accept")}>Mulai latihan</Button>
-            <Button variant="ghost" disabled={busy} onClick={() => act("practice-dismiss")}>Lewati</Button>
-          </>
-        )}
-        {practice?.status === "ACTIVE" && (
-          <>
-            <Button disabled={busy || !selectedOption} onClick={() => act("practice-answer")}>
-              {busy && <Loader2 className="animate-spin" />}
-              {practice.answerCount > 0 ? "Coba lagi" : "Kirim jawaban"}
-            </Button>
-            <Button variant="outline" disabled={busy || practice.hintCount >= 1} onClick={() => act("practice-hint")}>Minta Petunjuk</Button>
-          </>
-        )}
-      </CardFooter>
     </Card>
   );
 }

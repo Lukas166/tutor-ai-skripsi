@@ -1,4 +1,5 @@
 import json
+from collections.abc import Callable
 
 from tutor_rag.contracts.rag import PreparedAnswer, PrepareRequest
 from tutor_rag.infrastructure.database import connect_database
@@ -13,7 +14,11 @@ class RagPipeline:
         self.provider = provider
         self.repository = repository
 
-    def prepare(self, request: PrepareRequest) -> PreparedAnswer:
+    def prepare(
+        self, request: PrepareRequest, on_progress: Callable[[str], None] | None = None
+    ) -> PreparedAnswer:
+        report = on_progress or (lambda _label: None)
+        report("Sedang memahami pertanyaan dan progres belajar")
         adaptive_service = AdaptiveTutoring(self.provider.settings, self.provider)
         adaptive = adaptive_service.context(request)
         material_ids = request.selected_material_ids
@@ -44,8 +49,10 @@ class RagPipeline:
             query = (
                 adaptive.get("retrievalQuery", request.question) if adaptive else request.question
             )
+            report("Sedang mencocokkan pertanyaan dengan materi")
             embedding = self.provider.embed_question(query)
             # Tahap 2: cari potongan materi paling relevan dalam course dan pilihan pengguna.
+            report("Sedang mencari konteks dari materi PDF")
             chunks = self.repository.retrieve(request.course.id, material_ids, embedding)
         # Tahap 3: gabungkan sumber, riwayat, dan instruksi jawaban menjadi konteks LLM.
         # Generasi dipisahkan dari persiapan agar konteks identik untuk chat dan streaming.
@@ -58,6 +65,7 @@ class RagPipeline:
             ))
         ):
             adaptive_service.offer(request, adaptive)
+        report("Sedang menyusun konteks jawaban")
         instruction = build_system_instruction(request)
         prompt = build_prompt(request, chunks)
         if adaptive:

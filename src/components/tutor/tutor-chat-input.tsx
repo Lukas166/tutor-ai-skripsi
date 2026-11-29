@@ -1,16 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowUp, Check, ChevronDown, Loader2, Mic, Square, X } from "lucide-react";
+import { ArrowUp, Check, Loader2, Mic, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipContent,
@@ -18,13 +10,10 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-export type TutorPanelMode = "chat" | "avatar";
 
 export type TutorChatInputProps = {
   input: string;
   setInput: (value: string) => void;
-  panelMode: TutorPanelMode;
-  setPanelMode: (mode: TutorPanelMode) => void;
   placement?: "floating" | "inline";
   sending: boolean;
   pendingPracticeReply?: boolean;
@@ -42,10 +31,6 @@ export type TutorChatInputProps = {
 
 const RECORDING_BAR_COUNT = 96;
 const EMPTY_RECORDING_LEVELS = Array.from({ length: RECORDING_BAR_COUNT }, () => 0);
-const PANEL_MODE_LABEL: Record<TutorPanelMode, string> = {
-  chat: "Chat",
-  avatar: "Avatar",
-};
 
 function InputButtonTooltip({
   label,
@@ -77,8 +62,6 @@ function InputButtonTooltip({
 export function TutorChatInput({
   input,
   setInput,
-  panelMode,
-  setPanelMode,
   placement = "floating",
   sending,
   pendingPracticeReply = false,
@@ -197,48 +180,6 @@ export function TutorChatInput({
             )}
           </div>
           <div className="flex w-full items-center justify-end gap-1 px-1 py-1">
-            <DropdownMenu>
-              <InputButtonTooltip label="Switch Mode">
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-10 shrink-0 rounded-xl border-0 bg-transparent px-3 text-sm font-normal text-black shadow-none hover:bg-muted hover:text-black data-[state=open]:bg-muted data-[state=open]:text-black"
-                    aria-label="Switch Mode"
-                  >
-                    {PANEL_MODE_LABEL[panelMode]}
-                    <ChevronDown className="size-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-              </InputButtonTooltip>
-              <DropdownMenuContent
-                align="end"
-                side="top"
-                sideOffset={8}
-                className="w-(--radix-dropdown-menu-trigger-width) min-w-32 rounded-xl p-1.5"
-              >
-                <DropdownMenuGroup>
-                  <DropdownMenuRadioGroup
-                    value={panelMode}
-                    onValueChange={(value) => setPanelMode(value as TutorPanelMode)}
-                    className="flex flex-col gap-1"
-                  >
-                    <DropdownMenuRadioItem
-                      value="chat"
-                      className="h-9 rounded-lg px-3 text-sm data-[state=checked]:bg-muted focus:bg-muted focus:text-inherit"
-                    >
-                      Chat
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem
-                      value="avatar"
-                      className="h-9 rounded-lg px-3 text-sm data-[state=checked]:bg-muted focus:bg-muted focus:text-inherit"
-                    >
-                      Avatar
-                    </DropdownMenuRadioItem>
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
             <InputButtonTooltip
               label={transcribing ? "Memproses..." : recording ? "Cancel" : "Voice input"}
               shortcut={recording ? "Esc" : undefined}

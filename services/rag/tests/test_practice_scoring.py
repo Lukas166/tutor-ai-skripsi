@@ -33,6 +33,38 @@ class Connection:
 
 
 class PracticeScoringTests(TestCase):
+    def test_pretest_check_is_reused_only_within_one_request_service(self):
+        connection = Mock()
+        first = PracticeService(connection, "student", "course", Mock())
+        first.assessment.require_access = Mock()
+        first.assessment.attempt = Mock(return_value={"status": "SUBMITTED"})
+        first.require_pretest()
+        first.require_pretest()
+        first.assessment.require_access.assert_called_once()
+        first.assessment.attempt.assert_called_once()
+        second = PracticeService(connection, "student", "course", Mock())
+        self.assertFalse(second._pretest_checked)
+
+    def test_current_can_reuse_owned_row_without_exposing_answer_key(self):
+        connection = Mock()
+        connection.execute.return_value.fetchall.return_value = []
+        service = PracticeService(connection, "student", "course", Mock())
+        service.owned = Mock()
+        result = service.current("practice", {
+            "id": "practice", "status": "ACTIVE", "hintCount": 0, "answerCount": 0,
+            "indicatorCode": "RPL-I01", "concept": "RPL", "questionSnapshot": {
+                "code": "Q1", "question": "Soal", "correctOption": "A",
+                "explanation": "Private", "options": {
+                    "A": "benar", "B": "salah", "C": "lain", "D": "lainnya",
+                },
+            },
+        })
+        service.owned.assert_not_called()
+        self.assertEqual(result["question"], "Soal")
+        self.assertNotIn("questionSnapshot", result)
+        self.assertNotIn("correctOption", result)
+        self.assertNotIn("explanation", result)
+
     def score_answer(self, hint_count, answer_count=0, selected_option="A"):
         connection = Connection()
         service = PracticeService(connection, "student", "course", Mock())

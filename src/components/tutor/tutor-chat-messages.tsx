@@ -425,7 +425,9 @@ export type TutorChatMessagesProps = {
   sending: boolean;
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
-  onPracticeAnswered?: () => void;
+  onPracticeAnswered?: () => void | Promise<void>;
+  progressLabel?: string;
+  practiceReplyPending?: boolean;
   onPracticeLockChange?: (practiceId: string, locked: boolean) => void;
   welcomePending?: boolean;
 };
@@ -439,12 +441,21 @@ export const TutorChatMessages = memo(function TutorChatMessages({
   onPracticeAnswered,
   onPracticeLockChange,
   welcomePending = false,
+  progressLabel = "Sedang menyiapkan jawaban",
+  practiceReplyPending = false,
 }: TutorChatMessagesProps) {
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const speechRequestIdRef = useRef(0);
   const copiedTimeoutRef = useRef<number | null>(null);
   const lastMessage = activeSession?.messages[activeSession.messages.length - 1];
   const isStreamingEmpty = sending && lastMessage?.senderType === "ai" && !lastMessage.content;
+  const tutorBusy = sending || practiceReplyPending || welcomePending
+    || (activeSession?.messages.some((message) => !message.content.trim()
+      && (message.ragSources as { pending?: boolean } | null)?.pending === true) ?? false);
+  const awaitingPracticeMessage = practiceReplyPending && !activeSession?.messages.some((message) =>
+    !message.content.trim()
+      && typeof (message.ragSources as { practiceEventId?: unknown } | null)?.practiceEventId === "string"
+  );
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
 
@@ -618,9 +629,10 @@ export const TutorChatMessages = memo(function TutorChatMessages({
                         {isTutorReplyPending ? (
                           <div className="not-prose flex items-center gap-3 text-sm text-muted-foreground" role="status">
                             <Loader2 className="size-4 animate-spin" />
-                            <span>{isWelcomePending
-                              ? "Tutor AI sedang menyiapkan panduan belajar dari Student Profile Anda..."
-                              : "Tutor AI sedang membahas jawaban latihan Anda..."}</span>
+                            <span>{(message.ragSources as { progressLabel?: string }).progressLabel
+                              ?? (isWelcomePending
+                                ? "Sedang menyiapkan panduan belajar dari profil Anda"
+                                : "Sedang menyiapkan pembahasan latihan")}</span>
                           </div>
                         ) : <ReactMarkdown
                           remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
@@ -708,18 +720,18 @@ export const TutorChatMessages = memo(function TutorChatMessages({
                   )}
 
                   {!isUser && !isStreaming && <MessageSources sources={sources} />}
-                  {!isUser && !isStreaming && showPractice && <TutorPracticeCard courseId={activeSession.courseId} practiceId={practiceId} onAnswered={onPracticeAnswered} onLockChange={onPracticeLockChange} />}
+                  {!isUser && !isStreaming && showPractice && <TutorPracticeCard courseId={activeSession.courseId} practiceId={practiceId} tutorBusy={tutorBusy} onAnswered={onPracticeAnswered} onLockChange={onPracticeLockChange} />}
                 </div>
               </div>
             );
           })
         )}
 
-        {isStreamingEmpty && (
+        {(isStreamingEmpty || awaitingPracticeMessage) && (
           <div className="flex justify-start">
-            <div className="flex items-center gap-2 py-1 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 py-1 text-sm text-muted-foreground" role="status" aria-live="polite">
               <Loader2 className="size-4 animate-spin" />
-              Tutor AI sedang menjawab...
+              {awaitingPracticeMessage ? "Sedang menyiapkan pembahasan latihan" : progressLabel}
             </div>
           </div>
         )}

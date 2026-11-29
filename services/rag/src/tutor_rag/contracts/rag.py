@@ -3,8 +3,6 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-AvatarExpression = Literal["neutral", "happy", "concerned"]
-
 
 class ContractModel(BaseModel):
     # Kode Python memakai snake_case; JSON HTTP tetap camelCase agar kompatibel dengan LMS.
@@ -44,7 +42,7 @@ class PrepareRequest(ContractModel):
     selected_material_ids: list[str] = Field(max_length=1000)
     active_materials: list[Material] = Field(max_length=1000)
     history: list[HistoryMessage] = Field(default_factory=list, max_length=8)
-    response_mode: Literal["chat", "avatar"] = "chat"
+    response_mode: Literal["chat"] = "chat"
     chat_session_id: str | None = None
     purpose: Literal["answer", "welcome", "practice_followup"] = "answer"
     practice_event_id: str | None = None
@@ -75,9 +73,3 @@ class PreparedAnswer(ContractModel):
 class GenerateRequest(ContractModel):
     system_instruction: str = Field(min_length=1)
     prompt: str = Field(min_length=1)
-
-
-class AvatarExpressionRequest(ContractModel):
-    answer: str
-    question: str = Field(max_length=8000)
-    response_mode: Literal["chat", "avatar"] = "avatar"

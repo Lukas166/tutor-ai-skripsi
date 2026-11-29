@@ -14,10 +14,12 @@ export async function assessmentProxy(
   courseId: string,
   operation: LearningOperation,
   body: Record<string, string | null | undefined> = {},
+  authenticatedStudentId?: string,
 ) {
-  const { error, session } = await requireMahasiswa(request);
+  const { error, session } = authenticatedStudentId
+    ? { error: null, session: null } : await requireMahasiswa(request);
   if (error) return error;
-  const studentId = session!.user.id;
+  const studentId = authenticatedStudentId ?? session!.user.id;
   const course = await prisma.course.findFirst({
     where: {
       id: courseId,

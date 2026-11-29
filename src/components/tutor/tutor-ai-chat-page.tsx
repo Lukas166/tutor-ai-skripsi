@@ -8,7 +8,6 @@ import {
   MessageCircle,
   Search,
   Settings2,
-  UserPen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,23 +37,14 @@ import { cn } from "@/lib/utils";
 
 import { TutorChatSidebar, SidebarToggleIcon } from "./tutor-chat-sidebar";
 import { TutorChatMessages } from "./tutor-chat-messages";
-import { TutorChatInput, type TutorPanelMode } from "./tutor-chat-input";
+import { TutorChatInput } from "./tutor-chat-input";
 import { TutorChatContextDialog } from "./tutor-chat-context-dialog";
-import { TutorAvatarPanel } from "./tutor-avatar-panel";
-import { TutorAvatarCustomizationDialog } from "./tutor-avatar-customization-dialog";
 import { TutorLearningProgressDialog } from "./tutor-learning-progress-dialog";
-import {
-  DEFAULT_TUTOR_AVATAR_CUSTOMIZATION,
-  TUTOR_AVATAR_CUSTOMIZATION_STORAGE_KEY,
-  isTutorAvatarCustomization,
-  type TutorAvatarCustomization,
-} from "./tutor-avatar-customization";
 
 import type { TutorAiChatPageProps } from "./tutor-chat-types";
 import { useTutorChat } from "./hooks/use-tutor-chat";
 import { useTutorSpeech } from "./hooks/use-tutor-speech";
 import Link from "next/link";
-import { TutorPracticeCard, practiceIdFrom } from "./tutor-practice-card";
 
 const CHAT_INPUT_MIN_HEIGHT = 44;
 const CHAT_LANDING_MESSAGES = [
@@ -121,19 +111,12 @@ export function TutorAiChatPage({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [input, setInput] = useState("");
-  const [avatarCustomization, setAvatarCustomization] =
-    useState<TutorAvatarCustomization>(DEFAULT_TUTOR_AVATAR_CUSTOMIZATION);
-  const [avatarCustomizationHydrated, setAvatarCustomizationHydrated] =
-    useState(false);
-  const [avatarCustomizationOpen, setAvatarCustomizationOpen] = useState(false);
   const [learningProgressOpen, setLearningProgressOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [practiceOpen, setPracticeOpen] = useState(false);
   const [lockedPracticeIds, setLockedPracticeIds] = useState<Record<string, boolean>>({});
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [panelMode, setPanelMode] = useState<TutorPanelMode>("chat");
   const [landingMessageIndex] = useState(() =>
     Math.floor(Math.random() * CHAT_LANDING_MESSAGES.length)
   );
@@ -164,6 +147,7 @@ export function TutorAiChatPage({
     loadingSession,
     creatingChat,
     sending,
+    progressLabel,
     savingContext,
     
     renamingSessionId,
@@ -196,9 +180,7 @@ export function TutorAiChatPage({
     onSessionChange: handleSessionRouteChange,
     input,
     setInput,
-    panelMode,
   });
-  const latestPracticeId = activeSession?.messages.map((message) => practiceIdFrom(message.ragSources)).filter(Boolean).at(-1);
 
   const {
     recording,
@@ -215,29 +197,81 @@ export function TutorAiChatPage({
     [landingMessageIndex, userFirstName]
   );
   const isChatLanding =
-    panelMode === "chat" &&
     !loadingOverview &&
     !loadingSession &&
     !sending &&
     !overview?.welcomePending &&
     (!activeSession || activeSession.messages.length === 0);
   const activeSessionId = activeSession?.id;
+  const [localPracticeReply, setLocalPracticeReply] = useState<{
+    sessionId: string; previousReplyId: string | null;
+  } | null>(null);
+  const [progressRevision, setProgressRevision] = useState(0);
+  const practiceReplyScrollRef = useRef<{
+    sessionId: string;
+    previousReplyId: string | null;
+  } | null>(null);
+  const latestPracticeReply = activeSession?.messages.filter((message) =>
+    message.senderType === "ai" && typeof (message.ragSources as {
+      practiceEventId?: unknown;
+    } | null)?.practiceEventId === "string"
+  ).at(-1);
+  const latestPracticeReplyId = latestPracticeReply?.id;
+  const latestPracticeReplyContent = latestPracticeReply?.content;
   const practiceInputLocked = Object.values(lockedPracticeIds).some(Boolean);
   const handlePracticeLockChange = useCallback((practiceId: string, locked: boolean) => {
     setLockedPracticeIds((current) => current[practiceId] === locked
       ? current : { ...current, [practiceId]: locked });
   }, []);
   useEffect(() => setLockedPracticeIds({}), [activeSessionId]);
-  const practiceReplyPending = activeSession?.messages.some((message) => {
+  const practiceReplyPending = localPracticeReply?.sessionId === activeSessionId
+    || (activeSession?.messages.some((message) => {
     const metadata = message.ragSources;
     return !message.content && !!metadata && typeof metadata === "object"
       && typeof (metadata as { practiceEventId?: unknown }).practiceEventId === "string";
-  }) ?? false;
+  }) ?? false);
 
-  const refreshAfterPractice = useCallback(() => {
-    if (activeSessionId && !activeSessionId.startsWith("new-"))
-      void loadSession(activeSessionId, true);
-  }, [activeSessionId, loadSession]);
+  const refreshAfterPractice = useCallback(async () => {
+    if (activeSessionId && !activeSessionId.startsWith("new-")) {
+      practiceReplyScrollRef.current = {
+        sessionId: activeSessionId,
+        previousReplyId: latestPracticeReplyId ?? null,
+      };
+      setLocalPracticeReply({ sessionId: activeSessionId, previousReplyId: latestPracticeReplyId ?? null });
+      setProgressRevision((value) => value + 1);
+      await loadSession(activeSessionId, true);
+    }
+  }, [activeSessionId, latestPracticeReplyId, loadSession]);
+
+  useEffect(() => {
+    const target = practiceReplyScrollRef.current;
+    if (!target) return;
+    if (target.sessionId !== activeSessionId) {
+      practiceReplyScrollRef.current = null;
+      return;
+    }
+    if (!latestPracticeReplyId || latestPracticeReplyId === target.previousReplyId) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`msg-${latestPracticeReplyId}`)?.scrollIntoView({
+        behavior: "smooth", block: "start",
+      });
+      if (latestPracticeReplyContent?.trim()) {
+        practiceReplyScrollRef.current = null;
+        setLocalPracticeReply(null);
+        setProgressRevision((value) => value + 1);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeSessionId, latestPracticeReplyId, latestPracticeReplyContent]);
+
+  useEffect(() => {
+    if (!localPracticeReply || localPracticeReply.sessionId !== activeSessionId
+      || latestPracticeReplyId !== localPracticeReply.previousReplyId) return;
+    const frame = requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth", block: "end",
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [activeSessionId, localPracticeReply, latestPracticeReplyId]);
 
   useEffect(() => {
     void loadOverview();
@@ -254,37 +288,6 @@ export function TutorAiChatPage({
     const timer = window.setInterval(() => void loadSession(activeSessionId, true), 2500);
     return () => window.clearInterval(timer);
   }, [practiceReplyPending, activeSessionId, loadSession]);
-
-  useEffect(() => {
-    try {
-      const storedCustomization = window.localStorage.getItem(
-        TUTOR_AVATAR_CUSTOMIZATION_STORAGE_KEY
-      );
-      if (storedCustomization) {
-        const parsedCustomization: unknown = JSON.parse(storedCustomization);
-        if (isTutorAvatarCustomization(parsedCustomization)) {
-          setAvatarCustomization(parsedCustomization);
-        }
-      }
-    } catch {
-      // Keep the default customization if browser storage is unavailable.
-    } finally {
-      setAvatarCustomizationHydrated(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!avatarCustomizationHydrated) return;
-
-    try {
-      window.localStorage.setItem(
-        TUTOR_AVATAR_CUSTOMIZATION_STORAGE_KEY,
-        JSON.stringify(avatarCustomization)
-      );
-    } catch {
-      // Customization still works for the current session without persistence.
-    }
-  }, [avatarCustomization, avatarCustomizationHydrated]);
 
   // Search-filtered sessions
   const filteredSessions = useMemo(() => {
@@ -363,7 +366,6 @@ export function TutorAiChatPage({
       textarea.style.height = `${nextHeight}px`;
     }
   }, [input]);
-
 
   // ==================== ERROR STATE ====================
   if (!loadingOverview && !overview) {
@@ -458,21 +460,6 @@ export function TutorAiChatPage({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => setAvatarCustomizationOpen(true)}
-                className="text-muted-foreground hover:text-foreground"
-                aria-label="Personalisasi Avatar"
-              >
-                <UserPen className="size-5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Personalisasi Avatar</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
                 onClick={() => setLearningProgressOpen(true)}
                 className="text-muted-foreground hover:text-foreground"
                 aria-label="Lihat progres belajar"
@@ -508,7 +495,6 @@ export function TutorAiChatPage({
             </TooltipContent>
           </Tooltip>
         </header>
-        {panelMode === "avatar" && latestPracticeId && <Button variant="outline" className="mx-5 self-start" onClick={() => setPracticeOpen(true)}>Buka Latihan Konsep</Button>}
 
         {/* Messages area */}
         {loadingOverview ? (
@@ -528,8 +514,6 @@ export function TutorAiChatPage({
               <TutorChatInput
                 input={input}
                 setInput={setInput}
-                panelMode={panelMode}
-                setPanelMode={setPanelMode}
                 placement="inline"
                 sending={sending}
                 recording={recording}
@@ -544,26 +528,18 @@ export function TutorAiChatPage({
               />
             </div>
           </div>
-        ) : panelMode === "chat" || overview?.welcomePending ? (
+        ) : (
           <TutorChatMessages
             activeSession={activeSession}
             loadingSession={loadingSession}
             sending={sending}
+            progressLabel={progressLabel}
+            practiceReplyPending={practiceReplyPending}
             scrollContainerRef={scrollContainerRef}
             messagesEndRef={messagesEndRef}
             onPracticeAnswered={refreshAfterPractice}
             onPracticeLockChange={handlePracticeLockChange}
             welcomePending={overview?.welcomePending}
-          />
-        ) : (
-          <TutorAvatarPanel
-            activeSession={activeSession}
-            customization={avatarCustomization}
-            courseId={courseId}
-            loadingSession={loadingSession}
-            sending={sending || practiceReplyPending}
-            recording={recording}
-            transcribing={transcribing}
           />
         )}
 
@@ -572,8 +548,6 @@ export function TutorAiChatPage({
           <TutorChatInput
             input={input}
             setInput={setInput}
-            panelMode={panelMode}
-            setPanelMode={setPanelMode}
             sending={sending}
             pendingPracticeReply={practiceReplyPending}
             practiceLocked={practiceInputLocked}
@@ -591,7 +565,6 @@ export function TutorAiChatPage({
       </main>
 
       {/* ==================== SEARCH DIALOG ==================== */}
-      <Dialog open={practiceOpen} onOpenChange={setPracticeOpen}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogHeader><DialogTitle>Latihan di Tutor</DialogTitle><DialogDescription>Gunakan bank soal untuk mencoba pemahaman konsep.</DialogDescription></DialogHeader>{latestPracticeId && <TutorPracticeCard courseId={courseId} practiceId={latestPracticeId} onAnswered={refreshAfterPractice} onLockChange={handlePracticeLockChange} />}</DialogContent></Dialog>
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
@@ -640,15 +613,9 @@ export function TutorAiChatPage({
         </DialogContent>
       </Dialog>
 
-      <TutorAvatarCustomizationDialog
-        customization={avatarCustomization}
-        onCustomizationChange={setAvatarCustomization}
-        onOpenChange={setAvatarCustomizationOpen}
-        open={avatarCustomizationOpen}
-      />
-
       <TutorLearningProgressDialog
         courseId={courseId}
+        progressVersion={`${progressRevision}:${activeSession?.lastActiveAt ?? ""}`}
         open={learningProgressOpen}
         onOpenChange={setLearningProgressOpen}
         onRequestReview={(code, concept) => {

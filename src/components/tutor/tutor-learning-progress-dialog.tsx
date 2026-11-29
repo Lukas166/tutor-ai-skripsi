@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Info, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -112,26 +112,41 @@ function TopicSection({ topic, nextIndicatorCode, initiallyOpen, onRequestReview
   );
 }
 
-export function TutorLearningProgressDialog({ courseId, open, onOpenChange, onRequestReview }: {
+export function TutorLearningProgressDialog({ courseId, open, onOpenChange, onRequestReview, progressVersion = "" }: {
   courseId: string;
+  progressVersion?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onRequestReview: (code: string, concept: string) => void;
 }) {
-  const [profile, setProfile] = useState<StudentProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [profileCache, setProfileCache] = useState<{ courseId: string; data: StudentProfile } | null>(null);
+  const profile = profileCache?.courseId === courseId ? profileCache.data : null;
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const requestKey = `${courseId}:${progressVersion}:${reload}`;
+  const [settledKey, setSettledKey] = useState("");
+  const loading = settledKey !== requestKey;
+  const cachedKey = useRef<string | null>(null);
+  const inFlight = useRef<{ key: string; promise: Promise<StudentProfile> } | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    const key = requestKey;
+    if (cachedKey.current === key) return;
     let active = true;
-    assessmentRequest<StudentProfile>(`/api/mahasiswa/courses/${courseId}/student-profile`)
-      .then((data) => { if (active) { setProfile(data); setError(""); } })
+    if (inFlight.current?.key !== key) {
+      const promise = assessmentRequest<StudentProfile>(`/api/mahasiswa/courses/${courseId}/student-profile`);
+      inFlight.current = { key, promise };
+      void promise.finally(() => {
+        if (inFlight.current?.promise === promise) inFlight.current = null;
+      }).catch(() => {});
+    }
+    inFlight.current.promise
+      .then((data) => { if (active) { cachedKey.current = key; setProfileCache({ courseId, data }); setError(""); } })
       .catch((cause) => { if (active) setError(cause.message); })
-      .finally(() => { if (active) setLoading(false); });
+      .finally(() => { if (active) setSettledKey(key); });
     return () => { active = false; };
-  }, [courseId, open, reload]);
+  }, [courseId, open, requestKey]);
 
   const completed = profile?.learningProgress.completedIndicators ?? 0;
   const total = profile?.learningProgress.totalIndicators ?? 0;
@@ -139,11 +154,6 @@ export function TutorLearningProgressDialog({ courseId, open, onOpenChange, onRe
   const nextIndicatorCode = profile?.learningProgress.nextIndicatorCode ?? null;
 
   function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen) {
-      setProfile(null);
-      setError("");
-      setLoading(true);
-    }
     onOpenChange(nextOpen);
   }
 
@@ -176,9 +186,7 @@ export function TutorLearningProgressDialog({ courseId, open, onOpenChange, onRe
               </p>
             </div>
             <Button variant="ghost" size="sm" disabled={loading} onClick={() => {
-              setProfile(null);
               setError("");
-              setLoading(true);
               setReload((value) => value + 1);
             }}>
               <RotateCw data-icon="inline-start" />Perbarui
