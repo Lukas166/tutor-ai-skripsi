@@ -4,7 +4,6 @@ from uuid import uuid4
 from fastapi import HTTPException
 from psycopg import Connection
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel
 
 from tutor_rag.assessment.scoring import has_four_options
 from tutor_rag.assessment.service import AssessmentService
@@ -39,11 +38,6 @@ def record_study(connection: Connection[dict[str, Any]], student_id: str, course
             'WHERE "studentId"=%s AND "courseId"=%s',
             (Jsonb(snapshot), student_id, course_id),
         )
-
-
-class HintSafety(BaseModel):
-    reveals_answer: bool
-    has_direct_help: bool
 
 
 def practice_result(correct: bool, hinted: bool) -> float:
@@ -199,7 +193,6 @@ class PracticeService:
         return self.current(practice_id)
 
     def guidance(self, row: dict) -> tuple[str, list[dict]]:
-        # Generator melihat teks soal agar petunjuk tepat sasaran, tetapi tidak melihat kunci.
         context = self.connection.execute(
             'SELECT i.description,t."courseSessionId" FROM domain_indicator i '
             'JOIN domain_topic t ON t.id=i."topicId" WHERE i.id=%s AND i."courseId"=%s',
@@ -212,79 +205,53 @@ class PracticeService:
             'AND "processingStatus"=\'ready\' AND "isProcessed"=true',
             (context["courseSessionId"],),
         ).fetchall()
+        snapshot = row["questionSnapshot"]
+        options = snapshot["options"]
+        option_context = "\n".join(f"{letter}. {text}" for letter, text in options.items())
         provider = GeminiProvider(self.settings)
-        question = row["questionSnapshot"]["question"]
         chunks = (
             ChunkRepository(self.settings).retrieve(
                 self.course_id,
-                [m["id"] for m in materials],
+                [material["id"] for material in materials],
                 provider.embed_question(
-                    f"{question}\n{row['concept']}: {context['description']}"
+                    f"{snapshot['question']}\nPilihan:\n{option_context}\n"
+                    f"{row['concept']}: {context['description']}"
                 ),
             )
             if materials else []
         )
-        if not chunks:
-            # Ketiadaan rujukan tidak boleh diganti dengan tebakan atau hint generik.
-            raise HTTPException(409, "PDF terkait belum menyediakan petunjuk untuk soal ini.")
+        source_context = build_context(chunks, max_content_chars=CHUNK_SIZE) if chunks else ""
         instruction = (
-            "Anda pembimbing latihan berbasis PDF. Beri SATU pertanyaan penuntun "
-            "singkat yang membantu mahasiswa memilih jawaban sendiri. Tanyakan "
-            "satu ciri pembeda, langkah, atau hubungan dari potongan PDF yang belum "
-            "dijelaskan langsung oleh soal. Petunjuk harus spesifik untuk soal ini "
-            "dan dapat dijawab dengan membaca potongan PDF. Jangan menyimpulkan "
-            "pilihan yang benar, menyebut kunci, atau memberikan daftar/urutan lengkap "
-            "yang diminta soal. Jangan hanya mengulang soal atau menyuruh mahasiswa "
-            "membuka PDF; sumber ditampilkan terpisah. Maksimal 45 kata."
+            "Anda tutor yang memberi satu petunjuk singkat untuk soal pilihan ganda. "
+            "Soal, opsi, kunci, pembahasan, dan potongan materi hasil pencarian "
+            "disediakan sebagai konteks internal. Kunci dan pembahasan membantu Anda "
+            "mengetahui jawaban yang harus disembunyikan; jangan merangkum pembahasan "
+            "menjadi definisi jawaban. Beri kerangka konsep atau kriteria perbandingan "
+            "yang berlaku untuk beberapa pilihan secara setara. Jangan menamai, "
+            "mendefinisikan, atau menjelaskan ciri khas hanya satu pilihan, terutama "
+            "pilihan benar. Jangan menyebut huruf opsi, sinonim jawaban, atau "
+            "menyingkirkan pilihan tertentu. Jika potongan materi kosong, gunakan "
+            "pembahasan bank soal hanya untuk memahami topiknya. Jangan meminta "
+            "mahasiswa membaca atau mengingat materi. Tulis satu paragraf alami "
+            "berisi 2-3 kalimat, tanpa daftar, judul, atau label, maksimal 60 kata. "
+            "Contoh gaya untuk soal tentang model pengembangan: Beberapa model "
+            "sama-sama melibatkan pengguna, tetapi berbeda dalam tujuan artefak "
+            "yang dibuat dan waktu memperoleh umpan balik. Bandingkan aspek tersebut "
+            "pada setiap pilihan dengan situasi dalam soal. Jangan menyalin contoh."
         )
-        source_context = build_context(chunks, max_content_chars=CHUNK_SIZE)
-        correct_text = row["questionSnapshot"]["options"][row["questionSnapshot"]["correctOption"]]
+        feedback = provider.generate(GenerateRequest(
+            system_instruction=instruction,
+            prompt=f"Soal latihan: {snapshot['question']}\n"
+            f"Pilihan:\n{option_context}\n"
+            f"Indikator: {context['description']}\n"
+            f"Konsep: {row['concept']}\n"
+            f"Kunci internal: {snapshot['correctOption']}. "
+            f"{options[snapshot['correctOption']]}\n"
+            f"Pembahasan bank soal: {snapshot.get('explanation', '')}\n"
+            f"Potongan materi hasil pencarian:\n{source_context or 'Tidak tersedia.'}",
+        ))
         sources = [chunk.model_dump(by_alias=True, exclude={"content"}) for chunk in chunks]
-        rejected_hint = ""
-        rejection_reason = ""
-        for _ in range(2):
-            retry_context = (
-                f"\n\nAlasan petunjuk sebelumnya ditolak: {rejection_reason}. "
-                + (f"Petunjuk sebelumnya: {rejected_hint}. " if rejected_hint else "")
-                + "Tanyakan ciri pembeda lain dari PDF tanpa menyimpulkan jawabannya."
-                if rejection_reason else ""
-            )
-            feedback = provider.generate(GenerateRequest(
-                system_instruction=instruction,
-                prompt=f"Soal latihan: {question}\nIndikator: {context['description']}\n"
-                f"Konsep: {row['concept']}\n\nPotongan PDF:\n{source_context}"
-                f"{retry_context}",
-            )).strip()
-            # Pemeriksa terpisah melihat kunci hanya untuk menolak petunjuk yang bocor.
-            review = HintSafety.model_validate_json(provider.generate_structured(
-                f"Soal: {question}\nJawaban benar: {correct_text}\nPetunjuk: {feedback}",
-                "Nilai dua hal. reveals_answer=true hanya jika petunjuk langsung "
-                "mengidentifikasi jawaban benar, sinonim lengkapnya, atau seluruh "
-                "daftar/urutan yang diminta. Pertanyaan tentang satu ciri pembeda "
-                "yang masih perlu dipikirkan mahasiswa bukan kebocoran, meskipun "
-                "ciri itu berkaitan dengan jawaban. Istilah yang sudah ada pada soal "
-                "juga bukan kebocoran. has_direct_help=true jika petunjuk menunjuk "
-                "detail konsep dari PDF yang relevan untuk memilih jawaban, termasuk "
-                "dalam bentuk pertanyaan penuntun. Mengulang soal atau hanya menyuruh "
-                "membaca PDF bukan bantuan langsung.",
-                HintSafety,
-            ))
-            if not review.reveals_answer and review.has_direct_help:
-                return feedback, sources
-            # Petunjuk yang berpotensi memuat kunci tidak dikirim kembali ke generator.
-            rejected_hint = feedback if not review.reveals_answer else ""
-            rejection_reason = (
-                "berpotensi membocorkan jawaban" if review.reveals_answer
-                else "belum memberi bantuan konsep secara langsung"
-            )
-        # Saat dua hasil model tidak aman, tetap bantu cara berpikir tanpa menyebut
-        # kunci, opsi, atau isi PDF yang belum berhasil divalidasi.
-        return (
-            "Tentukan konsep yang ditanyakan, lalu bandingkan ciri setiap pilihan "
-            "dengan penjelasan pada materi PDF. Singkirkan pilihan yang bertentangan "
-            "dengan penjelasan tersebut.",
-            sources,
-        )
+        return feedback, sources
 
     def interact(
         self, practice_id: str, request_id: str, kind: str, selected_option: str | None = None

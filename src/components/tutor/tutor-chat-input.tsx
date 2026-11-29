@@ -189,7 +189,7 @@ export function TutorChatInput({
                     void handleSend();
                   }
                 }}
-                placeholder={practiceLocked ? "Selesaikan latihan atau minta petunjuk..." : "Tulis pertanyaan..."}
+                placeholder={practiceLocked ? "Selesaikan latihan..." : "Tulis pertanyaan..."}
                 disabled={practiceLocked}
                 rows={1}
                 className="block box-border h-11 min-h-11 max-h-40 w-full resize-none overflow-y-auto bg-transparent px-4 pb-2 pt-3.5 text-sm leading-[22px] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"

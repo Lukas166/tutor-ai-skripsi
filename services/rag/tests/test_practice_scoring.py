@@ -119,14 +119,14 @@ class PracticeScoringTests(TestCase):
 
 
 class HintGuidanceTests(TestCase):
-    def generate_hint(self, generated, reviews, chunk_count=1):
+    def generate_hint(self, generated, *, has_material=True):
         connection = Mock()
         connection.execute.side_effect = [
             Mock(fetchone=Mock(return_value={
                 "description": "Mengenali proses pengembangan",
                 "courseSessionId": "session",
             })),
-            Mock(fetchall=Mock(return_value=[{"id": "material"}])),
+            Mock(fetchall=Mock(return_value=[{"id": "material"}] if has_material else [])),
         ]
         service = PracticeService(connection, "student", "course", Mock())
         row = {
@@ -136,77 +136,66 @@ class HintGuidanceTests(TestCase):
                 "question": "Pendekatan mana yang digunakan?",
                 "options": {"A": "Incremental", "B": "Waterfall"},
                 "correctOption": "A",
+                "explanation": "Pekerjaan dibagi menjadi bagian kecil dan dievaluasi bertahap.",
             },
         }
-        chunks = []
-        for index in range(chunk_count):
-            chunk = Mock()
-            chunk.material_title = "Materi RPL"
-            chunk.file_name = "materi.pdf"
-            chunk.session_title = "Minggu 2"
-            chunk.page_number = index + 2
-            chunk.content = (
-                "Awal potongan. " + "x" * 1600 + " Ciri penting di akhir potongan PDF."
-                if index == 0 else f"Detail dari potongan ke-{index + 1}."
-            )
-            chunk.model_dump.return_value = {
-                "fileName": "materi.pdf", "pageNumber": index + 2,
-            }
-            chunks.append(chunk)
+        chunk = Mock()
+        chunk.material_title = "Materi RPL"
+        chunk.file_name = "materi.pdf"
+        chunk.session_title = "Minggu 2"
+        chunk.page_number = 2
+        chunk.content = "Pekerjaan dapat dibagi menjadi bagian kecil untuk evaluasi bertahap."
+        chunk.model_dump.return_value = {"fileName": "materi.pdf", "pageNumber": 2}
         with (
             patch("tutor_rag.learning.practice.GeminiProvider") as provider_class,
             patch("tutor_rag.learning.practice.ChunkRepository") as repository_class,
         ):
             provider = provider_class.return_value
-            provider.generate.side_effect = generated
-            provider.generate_structured.side_effect = reviews
-            repository_class.return_value.retrieve.return_value = chunks
+            provider.generate.return_value = generated
+            repository_class.return_value.retrieve.return_value = [chunk]
             hint, sources = service.guidance(row)
-            prompts = [call.args[0].prompt for call in provider.generate.call_args_list]
-        return hint, sources, prompts
+            provider.generate.assert_called_once()
+            provider.generate_structured.assert_not_called()
+            if has_material:
+                provider.embed_question.assert_called_once()
+                self.embedding_query = provider.embed_question.call_args.args[0]
+                repository_class.return_value.retrieve.assert_called_once()
+            else:
+                provider.embed_question.assert_not_called()
+                repository_class.return_value.retrieve.assert_not_called()
+            request = provider.generate.call_args.args[0]
+        return hint, sources, request
 
-    def test_rejected_hint_is_revised_with_specific_feedback(self):
-        hint, sources, prompts = self.generate_hint(
-            ["Incremental adalah jawabannya.", "Perhatikan cara kerja bertahap."],
-            [
-                '{"reveals_answer": true, "has_direct_help": true}',
-                '{"reveals_answer": false, "has_direct_help": true}',
-            ],
+    def test_hint_uses_one_llm_response_with_question_answer_and_explanation(self):
+        response = (
+            "Beberapa pendekatan membagi pekerjaan dan melibatkan pengguna pada waktu "
+            "berbeda. Bandingkan tujuan hasil sementara serta cara evaluasinya."
         )
-        self.assertEqual(hint, "Perhatikan cara kerja bertahap.")
+        hint, sources, request = self.generate_hint(response)
+        self.assertEqual(hint, response)
         self.assertEqual(sources, [{"fileName": "materi.pdf", "pageNumber": 2}])
-        self.assertIn("Ciri penting di akhir potongan PDF.", prompts[0])
-        self.assertNotIn("Incremental adalah jawabannya.", prompts[1])
-        self.assertIn("berpotensi membocorkan jawaban", prompts[1])
-
-    def test_unhelpful_hint_is_shown_to_generator_for_revision(self):
-        hint, _, prompts = self.generate_hint(
-            ["Baca PDF dulu.", "Perhatikan cara kerja bertahap."],
-            [
-                '{"reveals_answer": false, "has_direct_help": false}',
-                '{"reveals_answer": false, "has_direct_help": true}',
-            ],
+        self.assertIn("Pendekatan mana yang digunakan?", request.prompt)
+        self.assertIn("A. Incremental", request.prompt)
+        self.assertIn("Kunci internal: A. Incremental", request.prompt)
+        self.assertIn("Pembahasan bank soal:", request.prompt)
+        self.assertIn("Pekerjaan dapat dibagi menjadi bagian kecil", request.prompt)
+        self.assertIn("A. Incremental", self.embedding_query)
+        self.assertIn("B. Waterfall", self.embedding_query)
+        self.assertIn("satu paragraf alami", request.system_instruction)
+        self.assertIn("beberapa pilihan secara setara", request.system_instruction)
+        self.assertNotIn("Tulis tepat dua butir", request.system_instruction)
+        self.assertIn(
+            "Contoh gaya untuk soal tentang model pengembangan", request.system_instruction
         )
-        self.assertEqual(hint, "Perhatikan cara kerja bertahap.")
-        self.assertIn("Baca PDF dulu.", prompts[1])
-        self.assertIn("belum memberi bantuan konsep", prompts[1])
 
-    def test_two_rejections_return_safe_reasoning_hint(self):
-        hint, sources, prompts = self.generate_hint(
-            ["Incremental adalah jawabannya.", "Jawab Incremental."],
-            ['{"reveals_answer": true, "has_direct_help": true}'] * 2,
-        )
-        self.assertEqual(len(prompts), 2)
-        self.assertIn("bandingkan ciri setiap pilihan", hint)
-        self.assertNotIn("Incremental", hint)
-        self.assertEqual(sources, [{"fileName": "materi.pdf", "pageNumber": 2}])
+    def test_hint_response_is_returned_without_filtering(self):
+        response = "Incremental adalah jawabannya."
+        hint, _, _ = self.generate_hint(response)
+        self.assertEqual(hint, response)
 
-    def test_hint_receives_relevant_chunk_after_the_first_three(self):
-        hint, sources, prompts = self.generate_hint(
-            ["Ciri apa yang membedakan proses ini?"],
-            ['{"reveals_answer": false, "has_direct_help": true}'],
-            chunk_count=4,
-        )
-        self.assertEqual(hint, "Ciri apa yang membedakan proses ini?")
-        self.assertIn("Detail dari potongan ke-4.", prompts[0])
-        self.assertEqual(len(sources), 4)
+    def test_without_material_uses_bank_explanation_in_one_generation(self):
+        hint, sources, request = self.generate_hint("Petunjuk singkat.", has_material=False)
+        self.assertEqual(hint, "Petunjuk singkat.")
+        self.assertEqual(sources, [])
+        self.assertIn("Pembahasan bank soal:", request.prompt)
+        self.assertIn("Potongan materi hasil pencarian:\nTidak tersedia.", request.prompt)
