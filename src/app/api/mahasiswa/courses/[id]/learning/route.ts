@@ -4,7 +4,7 @@ import { assessmentProxy } from "@/lib/assessment/python-client";
 import { lmsAssessmentRequest } from "@/lib/assessment/lms-request";
 import { requireMahasiswa, type RouteContext } from "@/lib/api-utils";
 import { ensurePracticeFollowup, preparePracticeFollowup } from "@/lib/tutor-ai/service";
-import { changePracticeStatus, readPracticeSession } from "@/lib/assessment/practice-session";
+import { changePracticeStatus, practiceForClient, readPracticeSession } from "@/lib/assessment/practice-session";
 
 const schema = z
   .object({
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const data = operation === "practice-current" ? practice : await changePracticeStatus(
       studentId, courseId, practice, operation === "practice-accept" ? "ACTIVE" : "DISMISSED",
     );
-    return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(practiceForClient(data), { headers: { "Cache-Control": "no-store" } });
   }
   const response = await assessmentProxy(request, courseId, operation, body, studentId);
   if (response.ok && operation === "practice-answer" && body.requestId) {

@@ -30,8 +30,10 @@ class Material(ContractModel):
 
 
 class HistoryMessage(ContractModel):
+    id: str | None = None
     sender_type: Literal["user", "ai"]
     content: str
+    indicator_id: str | None = None
 
 
 class PrepareRequest(ContractModel):

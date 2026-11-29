@@ -10,6 +10,7 @@ from tutor_rag.contracts.rag import PrepareRequest
 from tutor_rag.core.config import Settings
 from tutor_rag.infrastructure.database import connect_database
 from tutor_rag.infrastructure.gemini import GeminiProvider
+from tutor_rag.learning.history import conversation_history, history_excerpt, last_tutor_message
 from tutor_rag.learning.practice import PracticeService
 from tutor_rag.learning.profile import operational_status
 from tutor_rag.learning.progress import learner_progress
@@ -21,6 +22,7 @@ class LearningIntent(BaseModel):
     indicator_id: str | None = None
     retrieval_query: str
     offer_practice: bool = False
+    responds_to_tutor_question: bool = False
 
 
 def requests_current_priority(question: str, candidates: list[dict]) -> bool:
@@ -193,10 +195,9 @@ class AdaptiveTutoring:
                 "purpose": request.purpose, "question": request.question,
                 # Peran pesan diperlukan agar persetujuan singkat seperti "ya"
                 # dibaca sebagai kelanjutan tawaran Tutor AI sebelumnya.
-                "recentMessages": [
-                    {"role": m.sender_type, "content": m.content[:1200]}
-                    for m in request.history[-4:]
-                ],
+                "recentMessages": conversation_history(
+                    request.history, count=4, content_limit=1200,
+                ),
                 "profile": profile,
                 "priorityPlan": priority_plan,
             }, ensure_ascii=False)
@@ -207,6 +208,15 @@ class AdaptiveTutoring:
                 "termasuk permintaan mengajarkan indikator lemah, SUMMARY untuk "
                 "ringkasan, PRACTICE untuk latihan, SOCIAL hanya untuk percakapan tanpa "
                 "isi materi. Baca peran dan isi recentMessages. Jika pesan saat ini "
+                "menjawab pertanyaan pemahaman dari Tutor AI terakhir, set "
+                "responds_to_tutor_question=true dan intent LEARN. Contoh: tutor "
+                "bertanya pendekatan yang cocok, mahasiswa menjawab 'agile dong'; "
+                "itu jawaban terhadap pertanyaan tutor, bukan permintaan penjelasan Agile. "
+                "Gunakan indicatorId tutor terakhir bila tersedia dan susun retrieval_query "
+                "dari pertanyaan tutor beserta jawaban mahasiswa. Permintaan baru seperti "
+                "'jelaskan Agile' atau 'ganti topik' harus bernilai false. Persetujuan "
+                "atas tawaran belajar/latihan juga bukan jawaban pertanyaan pemahaman. "
+                "Jika pesan saat ini "
                 "berupa persetujuan singkat atas tawaran latihan Tutor AI sebelumnya, "
                 "pilih PRACTICE dan indikator yang sedang dibahas, bukan SOCIAL. "
                 "Jika mahasiswa menyetujui ajakan tinjauan ulang, pilih LEARN untuk "
@@ -225,15 +235,28 @@ class AdaptiveTutoring:
                 "memalsukan profil.",
                 LearningIntent,
             ))
+            previous_tutor = last_tutor_message(request.history)
+            responds_to_tutor = bool(
+                intent.responds_to_tutor_question and previous_tutor
+                and request.purpose == "answer"
+            )
+            if responds_to_tutor:
+                intent.intent = "LEARN"
+                intent.offer_practice = False
             current_priority = next(
                 (row for row in candidates
                  if row["id"] == learning_progress["nextIndicatorId"]), None
             )
             use_priority_focus = request.purpose == "welcome" or (
-                intent.intent == "LEARN"
+                intent.intent == "LEARN" and not responds_to_tutor
                 and requests_current_priority(request.question, candidates)
             )
             indicator = next((row for row in candidates if row["id"] == intent.indicator_id), None)
+            if responds_to_tutor and previous_tutor:
+                indicator = next(
+                    (row for row in candidates if row["id"] == previous_tutor.indicator_id),
+                    indicator,
+                )
             if not indicator and intent.intent == "LEARN":
                 indicator = current_priority
             if not indicator and intent.intent == "PRACTICE" and request.chat_session_id:
@@ -263,7 +286,18 @@ class AdaptiveTutoring:
                     (request.user.id, request.course.id, indicator["id"]),
                 ).fetchone()
             guidance = ""
-            if active_practice and intent.intent == "PRACTICE":
+            if responds_to_tutor:
+                guidance = (
+                    "Mahasiswa sedang menjawab pertanyaan pemahaman Tutor AI terakhir. "
+                    "Tanggapi jawaban itu dahulu dalam konteks pertanyaan tersebut: "
+                    "beri umpan balik singkat dengan alasan yang didukung PDF, lalu "
+                    "bantu bagian yang belum tepat. Jangan menganggap istilah jawaban "
+                    "sebagai permintaan penjelasan topik baru atau mengulang materi dari "
+                    "awal. Jika pertanyaan atau sumber tidak cukup, minta klarifikasi "
+                    "tanpa menebak benar/salah. Ini umpan balik percakapan, bukan "
+                    "penilaian resmi; jangan mengklaim mengubah EMA atau indikator."
+                )
+            elif active_practice and intent.intent == "PRACTICE":
                 guidance = (
                     "Ada latihan yang sedang terbuka. Jangan memberi jawaban "
                     "atau petunjuk soal melalui chat; arahkan mahasiswa untuk "
@@ -308,11 +342,17 @@ class AdaptiveTutoring:
                 "currentScore": indicator["currentScore"] if indicator else None,
                 "sessionId": indicator["courseSessionId"] if indicator else None,
                 "retrievalQuery": (
+                    f"{intent.retrieval_query.strip() or request.question}\n"
+                    f"Pertanyaan tutor: {history_excerpt(previous_tutor.content, 1200)}\n"
+                    f"Jawaban mahasiswa: {request.question}"
+                    if responds_to_tutor and previous_tutor else
                     f"{indicator['concept']}: {indicator['description']}"
                     if indicator and (intent.intent == "PRACTICE" or use_priority_focus)
                     else intent.retrieval_query.strip() or request.question
                 ),
                 "practiceId": None,
+                "respondsToTutorQuestion": responds_to_tutor,
+                "replyToTutorMessageId": previous_tutor.id if responds_to_tutor else None,
                 "practiceLocation": (
                     "current_chat" if active_practice
                     and active_practice["chatSessionId"] == request.chat_session_id
@@ -320,7 +360,7 @@ class AdaptiveTutoring:
                 ),
                 # Setelah materi indikator dibahas, kartu langsung ditawarkan.
                 # Mahasiswa tetap bebas memulai atau melewatinya di UI.
-                "offerPractice": bool(indicator and (
+                "offerPractice": bool(indicator and not responds_to_tutor and (
                     intent.intent == "PRACTICE" or (
                         stages[indicator["id"]]["stage"] != "PRETEST_MET"
                         and (intent.offer_practice or intent.intent == "LEARN")
@@ -334,6 +374,37 @@ class AdaptiveTutoring:
                 "posttest": assessment.posttest_availability(),
                 "instruction": guidance,
             }
+
+    def practice_retrieval_question(self, request: PrepareRequest, context: dict) -> str | None:
+        """Use the next card to retrieve prerequisites without exposing it to the tutor prompt."""
+        if (not request.user.id or not context.get("indicatorId")
+                or not context.get("offerPractice")):
+            return None
+        with connect_database(self.settings) as connection:
+            row = connection.execute(
+                '''
+                SELECT question FROM (
+                    SELECT p."questionSnapshot"->>'question' AS question,
+                           CASE WHEN p.status IN ('OFFERED','ACTIVE') THEN 0 ELSE 2 END AS priority,
+                           CASE WHEN p."firstAnsweredAt" IS NULL THEN 0 ELSE 1 END AS answered,
+                           COALESCE((p."questionSnapshot"->>'practiceNumber')::int,0) AS number,
+                           p."questionSnapshot"->>'code' AS code, p."createdAt" AS created
+                    FROM practice_session p
+                    WHERE p."studentId"=%s AND p."courseId"=%s AND p."indicatorId"=%s
+                      AND p.status IN ('OFFERED','ACTIVE','DISMISSED')
+                    UNION ALL
+                    SELECT q.question,1,0,q."practiceNumber",q.code,NULL AS created
+                    FROM question_bank_item q
+                    WHERE q."courseId"=%s AND q."indicatorId"=%s AND q.kind='PRACTICE'
+                      AND NOT EXISTS (SELECT 1 FROM practice_session p
+                        WHERE p."studentId"=%s AND p."courseId"=%s AND p."questionId"=q.id)
+                ) candidates
+                ORDER BY priority,answered,created NULLS LAST,number,code LIMIT 1
+                ''',
+                (request.user.id, request.course.id, context["indicatorId"],
+                 request.course.id, context["indicatorId"], request.user.id, request.course.id),
+            ).fetchone()
+        return row["question"] if row else None
 
     def offer(self, request: PrepareRequest, context: dict) -> None:
         if not request.user.id or not request.chat_session_id or not context.get("offerPractice"):

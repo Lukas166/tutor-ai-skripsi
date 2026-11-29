@@ -9,6 +9,53 @@ from tutor_rag.rag.pipeline import RagPipeline
 
 
 class PreparationProgressTests(TestCase):
+    def test_embedding_includes_selected_indicator_and_student_search_intent(self):
+        request = PrepareRequest.model_validate({
+            "course": {"id": "course", "title": "RPL"},
+            "user": {"id": "student", "role": "mahasiswa"},
+            "question": "Berikan contoh penggunaannya", "selectedMaterialIds": ["material"],
+            "activeMaterials": [],
+        })
+        provider, repository = Mock(), Mock()
+        repository.retrieve.return_value = []
+        context = {
+            "action": "LEARN", "indicatorId": "uml", "indicatorCode": "RPL-I11",
+            "retrievalQuery": "contoh pemodelan interaksi", "offerPractice": False,
+            "profile": [{"id": "uml", "concept": "Diagram UML",
+                         "description": "Memilih diagram sesuai kebutuhan pemodelan"}],
+            "priorityPlan": [], "instruction": "", "posttest": {},
+            "learningProgress": {"totalIndicators": 1, "completedIndicators": 0,
+                                 "reviewPendingCount": 0, "nextIndicatorCode": "RPL-I11"},
+        }
+        with patch("tutor_rag.rag.pipeline.AdaptiveTutoring") as adaptive:
+            adaptive.return_value.context.return_value = context
+            pipeline = RagPipeline(provider, repository)
+            pipeline.prepare(request)
+            query = provider.embed_question.call_args.args[0]
+            self.assertIn("contoh pemodelan interaksi", query)
+            self.assertIn("Diagram UML", query)
+            self.assertIn("Memilih diagram sesuai kebutuhan pemodelan", query)
+            self.assertNotIn("RPL-I11", query)
+            self.assertNotIn("currentScore", query)
+            provider.embed_question.assert_called_once()
+
+            provider.embed_question.reset_mock()
+            context["indicatorId"] = None
+            pipeline.prepare(request)
+            provider.embed_question.assert_called_once_with("contoh pemodelan interaksi")
+
+            provider.embed_question.reset_mock()
+            context["indicatorId"] = "uml"
+            context["offerPractice"] = True
+            case_question = "Tim X memiliki kebutuhan berubah. Pendekatan mana yang tepat?"
+            adaptive.return_value.practice_retrieval_question.return_value = case_question
+            prepared = pipeline.prepare(request)
+            self.assertIn(case_question, provider.embed_question.call_args.args[0])
+            self.assertNotIn(case_question, prepared.prompt)
+            self.assertNotIn(case_question, prepared.system_instruction)
+            self.assertNotIn(case_question, json.dumps(prepared.adaptive))
+            provider.embed_question.assert_called_once()
+
     def test_progress_arrives_before_preparation_finishes(self):
         release = Event()
         pipeline = Mock()

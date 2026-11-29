@@ -9,6 +9,25 @@ from tutor_rag.rag.prompting import build_prompt, build_system_instruction
 from tutor_rag.repositories.chunks import ChunkRepository
 
 
+def build_retrieval_query(question: str, adaptive: dict | None) -> str:
+    if not adaptive:
+        return question
+    query = (adaptive.get("retrievalQuery") or question).strip()
+    indicator = next((item for item in adaptive.get("profile", [])
+                      if item["id"] == adaptive.get("indicatorId")), None)
+    if not indicator:
+        return query
+    focus = [value.strip() for value in (
+        indicator.get("concept") or "", indicator.get("description") or "",
+    ) if value.strip()]
+    missing = list(dict.fromkeys(
+        value for value in focus if value.casefold() not in query.casefold()
+    ))
+    if not missing:
+        return query
+    return query + "\nFokus indikator: " + ": ".join(missing)
+
+
 class RagPipeline:
     def __init__(self, provider: GeminiProvider, repository: ChunkRepository):
         self.provider = provider
@@ -46,9 +65,12 @@ class RagPipeline:
         # Tanpa materi terpilih, tidak perlu membayar panggilan embedding ke Gemini.
         chunks = []
         if material_ids and not (adaptive and adaptive["action"] in ("SOCIAL", "PRACTICE_HINT")):
-            query = (
-                adaptive.get("retrievalQuery", request.question) if adaptive else request.question
-            )
+            query = build_retrieval_query(request.question, adaptive)
+            if adaptive and adaptive.get("offerPractice"):
+                practice_question = adaptive_service.practice_retrieval_question(request, adaptive)
+                if practice_question:
+                    # This context is for embedding only, never for the answer-generation prompt.
+                    query += f"\nMateri persiapan latihan: {practice_question}"
             report("Sedang mencocokkan pertanyaan dengan materi")
             embedding = self.provider.embed_question(query)
             # Tahap 2: cari potongan materi paling relevan dalam course dan pilihan pengguna.

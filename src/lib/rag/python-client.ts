@@ -14,6 +14,8 @@ const preparedSchema = z.object({
     indicatorCode: z.string().nullable().optional(), concept: z.string().nullable().optional(),
     status: z.string().nullable().optional(), currentScore: z.number().nullable().optional(),
     practiceId: z.string().nullable(),
+    respondsToTutorQuestion: z.boolean().optional(),
+    replyToTutorMessageId: z.string().nullable().optional(),
     requiredWelcomeCodes: z.array(z.string()).optional(),
   }).nullable().optional(),
 });
@@ -33,7 +35,7 @@ export type PrepareRagInput = {
   question: string;
   selectedMaterialIds: string[];
   activeMaterials: { id: string; title: string; fileName: string }[];
-  history: { senderType: string; content: string }[];
+  history: { id?: string; senderType: string; content: string; indicatorId?: string | null }[];
   responseMode: "chat";
   purpose?: "answer" | "welcome" | "practice_followup";
   practiceEventId?: string;

@@ -11,15 +11,17 @@ type PracticeView = {
   code: string;
   question: string;
   options: Prisma.JsonValue;
+  answerKey: "A" | "B" | "C" | "D";
   events: Prisma.JsonValue[];
 };
 
 export async function readPracticeSession(studentId: string, courseId: string, practiceId: string) {
-  // Project only public fields; the private snapshot and answer key never reach the browser.
+  // The full snapshot remains private; the local grading key is released after starting.
   const rows = await prisma.$queryRaw<PracticeView[]>`
     SELECT p.id,p.status,p."hintCount",p."answerCount",i.code AS "indicatorCode",
       c.name AS concept,p."questionSnapshot"->>'code' AS code,
       p."questionSnapshot"->>'question' AS question,p."questionSnapshot"->'options' AS options,
+      p."questionSnapshot"->>'correctOption' AS "answerKey",
       COALESCE((SELECT jsonb_agg(jsonb_build_object(
         'id',e.id,'kind',e.kind,'selectedOption',e."selectedOption",'isCorrect',e."isCorrect",
         'feedback',e.feedback,'sources',e.sources
@@ -36,6 +38,15 @@ export async function readPracticeSession(studentId: string, courseId: string, p
         AND a."studentId"=${studentId} AND a.kind='PRE' AND a.status='SUBMITTED')
   `;
   return rows[0] ?? null;
+}
+
+export function practiceForClient(practice: PracticeView | null) {
+  if (!practice) return null;
+  return {
+    ...practice,
+    answerKey: practice.status === "ACTIVE" || practice.status === "COMPLETED"
+      ? practice.answerKey : null,
+  };
 }
 
 export async function changePracticeStatus(

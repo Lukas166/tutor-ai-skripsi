@@ -329,7 +329,7 @@ export function TutorAiChatPage({
   }, [activeSessionId, loadingSession, scrollToMessages]);
 
   const handleSendWithScroll = async () => {
-    if (practiceReplyPending) return;
+    if (practiceInputLocked || practiceReplyPending) return;
     // First, let handleSend execute to add the new message to the state and set sending=true
     await handleSend();
     

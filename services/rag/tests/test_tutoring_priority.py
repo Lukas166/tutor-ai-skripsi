@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
+from tutor_rag.contracts.rag import HistoryMessage
 from tutor_rag.learning.tutoring import AdaptiveTutoring
 
 
@@ -42,7 +43,7 @@ class Connection:
 
 
 class TutoringPriorityTests(TestCase):
-    def context(self, question):
+    def context(self, question, *, history=None, responds_to_tutor=False):
         connection = Connection()
         assessment = Mock()
         assessment.configuration.return_value = {
@@ -53,6 +54,7 @@ class TutoringPriorityTests(TestCase):
         provider.generate_structured.return_value = json.dumps({
             "intent": "LEARN", "indicator_id": "old",
             "retrieval_query": "Dasar RPL", "offer_practice": False,
+            "responds_to_tutor_question": responds_to_tutor,
         })
         progress = {
             "nextIndicatorId": "active", "nextIndicatorCode": "RPL-I11",
@@ -63,7 +65,7 @@ class TutoringPriorityTests(TestCase):
         }
         request = SimpleNamespace(
             user=SimpleNamespace(id="student"), course=SimpleNamespace(id="course"),
-            chat_session_id="chat", purpose="answer", question=question, history=[],
+            chat_session_id="chat", purpose="answer", question=question, history=history or [],
         )
         with (
             patch("tutor_rag.learning.tutoring.connect_database",
@@ -72,7 +74,9 @@ class TutoringPriorityTests(TestCase):
             patch("tutor_rag.learning.tutoring.PracticeService"),
             patch("tutor_rag.learning.tutoring.learner_progress", return_value=progress),
         ):
-            return AdaptiveTutoring(None, provider).context(request)
+            result = AdaptiveTutoring(None, provider).context(request)
+            self.classification_payload = json.loads(provider.generate_structured.call_args.args[0])
+            return result
 
     def test_generic_start_follows_active_indicator_even_if_model_suggests_old_one(self):
         result = self.context("Mulai dari prioritas sekarang")
@@ -85,3 +89,35 @@ class TutoringPriorityTests(TestCase):
         result = self.context("Mulai dari RPL-I01")
 
         self.assertEqual(result["indicatorCode"], "RPL-I01")
+
+    def test_student_answer_keeps_previous_tutor_focus_and_closing_question(self):
+        closing_question = "Menurut kamu, pendekatan apa yang cocok ketika kebutuhan berubah?"
+        tutor = HistoryMessage(
+            id="previous-tutor", sender_type="ai", indicator_id="active",
+            content="Penjelasan materi. " * 200 + closing_question,
+        )
+        result = self.context("Agile dong", history=[tutor], responds_to_tutor=True)
+
+        self.assertEqual(result["indicatorId"], "active")
+        self.assertTrue(result["respondsToTutorQuestion"])
+        self.assertEqual(result["replyToTutorMessageId"], "previous-tutor")
+        self.assertFalse(result["offerPractice"])
+        self.assertIn("Tanggapi jawaban itu dahulu", result["instruction"])
+        self.assertIn(closing_question, result["retrievalQuery"])
+        self.assertIn("Agile dong", result["retrievalQuery"])
+        self.assertEqual(self.classification_payload["recentMessages"][0]["content"], tutor.content)
+
+    def test_explicit_new_request_can_change_topic_after_tutor_question(self):
+        tutor = HistoryMessage(
+            id="previous-tutor", sender_type="ai", indicator_id="active",
+            content="Menurut kamu, pendekatan mana yang cocok?",
+        )
+        result = self.context("Sekarang jelaskan Dasar RPL", history=[tutor])
+
+        self.assertEqual(result["indicatorId"], "old")
+        self.assertFalse(result["respondsToTutorQuestion"])
+        self.assertIsNone(result["replyToTutorMessageId"])
+
+    def test_answer_relation_requires_a_previous_tutor_turn(self):
+        result = self.context("Agile dong", responds_to_tutor=True)
+        self.assertFalse(result["respondsToTutorQuestion"])

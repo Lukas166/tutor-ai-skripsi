@@ -353,13 +353,22 @@ async function prepareTutorAnswer(input: {
       aiChatSessionId: input.sessionId,
       senderType: { in: VISIBLE_SENDER_TYPES },
       id: { not: input.userMessageId },
+      content: { not: "" },
     },
-    select: { senderType: true, content: true },
+    select: { id: true, senderType: true, content: true, ragSources: true },
     orderBy: { createdAt: "desc" },
     take: MAX_HISTORY_MESSAGES,
   });
   const activeMaterials = input.readyMaterials.filter((m) => input.selectedMaterialIds.includes(m.id));
-  const chronologicalHistory = history.reverse();
+  const chronologicalHistory = history.reverse().map((message) => {
+    const adaptive = (message.ragSources as {
+      adaptive?: { indicatorId?: unknown };
+    } | null)?.adaptive;
+    return {
+      id: message.id, senderType: message.senderType, content: message.content,
+      indicatorId: typeof adaptive?.indicatorId === "string" ? adaptive.indicatorId : null,
+    };
+  });
 
   // Only authorized course/material context crosses the internal service boundary.
   return preparePythonRag({

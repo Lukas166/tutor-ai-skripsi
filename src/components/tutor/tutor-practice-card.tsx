@@ -21,6 +21,7 @@ type Practice = {
   code: string;
   question: string | null;
   options: Partial<Record<Option, string>> | null;
+  answerKey?: Option | null;
   events: {
     id: string;
     kind: "HINT" | "ANSWER";
@@ -59,6 +60,9 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
   const [pendingOperation, setPendingOperation] = useState<string | null>(null);
   const busy = pendingOperation !== null || tutorBusy;
   const [error, setError] = useState("");
+  const [localResult, setLocalResult] = useState<{
+    selectedOption: Option; isCorrect: boolean; failed: boolean;
+  } | null>(null);
   const locked = useRef(false);
   const requestIds = useRef<Record<string, string>>({});
   const url = `/api/mahasiswa/courses/${courseId}/learning`;
@@ -86,6 +90,12 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
     const requestId = requestIds.current[key] ?? crypto.randomUUID();
     requestIds.current[key] = requestId;
     const previousPractice = practice;
+    let answerSaved = false;
+    if (operation === "practice-answer" && selectedOption && practice?.answerKey) {
+      setLocalResult({
+        selectedOption, isCorrect: selectedOption === practice.answerKey, failed: false,
+      });
+    }
     if (operation === "practice-accept" && practice?.question && practice.options) {
       setPractice({ ...practice, status: "ACTIVE" });
       onLockChange?.(practiceId, practice.answerCount === 0);
@@ -95,15 +105,20 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
         operation, practiceId, requestId,
         ...(operation === "practice-answer" ? { selectedOption } : {}),
       });
-      setPractice(data);
+      setPractice({ ...data, answerKey: data.answerKey ?? previousPractice?.answerKey });
       onLockChange?.(practiceId, data.status === "ACTIVE" && data.answerCount === 0);
       if (operation === "practice-answer") {
+        answerSaved = true;
+        setLocalResult(null);
         // Biarkan pilihan tetap tampak saat chat memproses pembahasan.
         setPendingOperation("practice-followup");
         await onAnswered?.();
       }
       delete requestIds.current[key];
     } catch (cause) {
+      if (operation === "practice-answer" && !answerSaved) {
+        setLocalResult((result) => result ? { ...result, failed: true } : null);
+      }
       if (operation === "practice-accept" && previousPractice) {
         setPractice(previousPractice);
         onLockChange?.(practiceId, previousPractice.status === "ACTIVE" && previousPractice.answerCount === 0);
@@ -117,6 +132,7 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
 
   if (practice?.status === "DISMISSED" && !practice.answerCount && !practice.hintCount) return null;
   const finished = practice?.status === "COMPLETED" || practice?.status === "DISMISSED";
+  const showQuestion = practice?.status !== "OFFERED" && !!practice?.question;
   const showActions = (!practice && !!error)
     || practice?.status === "OFFERED" || practice?.status === "ACTIVE";
 
@@ -135,7 +151,7 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
         {practice?.status === "OFFERED" && (
           <p className="text-sm">Satu soal tersedia untuk menguji pemahaman indikator ini. Mulai saat Anda siap.</p>
         )}
-        {practice?.question && (
+        {practice && showQuestion && (
           <div className="border-t pt-5">
             <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span className="font-medium text-foreground">Soal latihan</span>
@@ -146,7 +162,7 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
               className="mt-6 gap-1"
               value={selectedOption ?? ""}
               onValueChange={(value) => setOption(value as Option)}
-              disabled={busy || finished}
+              disabled={busy || finished || !!localResult}
               aria-label={`Jawaban soal latihan ${practice.code}`}
             >
               {(["A", "B", "C", "D"] as Option[])
@@ -157,7 +173,7 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
                       className="mt-1 border-foreground/60 data-checked:border-brand data-checked:bg-brand [&[data-checked]_span]:bg-black"
                       id={`${practiceId}-${letter}`}
                       value={letter}
-                      disabled={busy || finished}
+                      disabled={busy || finished || !!localResult}
                     />
                     <span className="flex min-w-0 items-start gap-2">
                       <span className="shrink-0 font-semibold">{letter}.</span>
@@ -175,7 +191,7 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
             )}
           </div>
         )}
-        {practice?.events.map((event) => (
+        {practice?.status !== "OFFERED" && practice?.events.map((event) => (
           <Alert key={event.id}>
             <AlertDescription className="flex flex-col gap-2">
               <p className="font-medium">
@@ -197,6 +213,20 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
             </AlertDescription>
           </Alert>
         ))}
+        {localResult && (
+          <Alert role="status" aria-live="polite">
+            <AlertDescription className="flex flex-col gap-2">
+              <p className="font-medium">{localResult.isCorrect ? "Jawaban tepat" : "Jawaban belum tepat"}</p>
+              <p className="text-xs text-muted-foreground">Pilihan {localResult.selectedOption}</p>
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                {!localResult.failed && <Loader2 className="size-3 animate-spin" />}
+                {localResult.failed
+                  ? "Penyimpanan belum terkonfirmasi. Kirim ulang jawaban yang sama."
+                  : "Menyimpan jawaban..."}
+              </p>
+            </AlertDescription>
+          </Alert>
+        )}
         {showActions && (
           <div className="flex flex-wrap gap-2">
             {!practice && error && <Button variant="outline" disabled={busy} onClick={() => act("practice-current")}>Coba lagi</Button>}
@@ -209,10 +239,10 @@ export function TutorPracticeCard({ courseId, practiceId, onAnswered, onLockChan
             {practice?.status === "ACTIVE" && (
               <>
                 <Button disabled={busy || !selectedOption} onClick={() => act("practice-answer")}>
-                  {pendingOperation === "practice-answer" && <Loader2 className="animate-spin" />}
-                  {practice.answerCount > 0 ? "Coba lagi" : "Kirim jawaban"}
+                  {pendingOperation === "practice-answer" && !localResult && <Loader2 className="animate-spin" />}
+                  {localResult?.failed ? "Kirim ulang jawaban" : practice.answerCount > 0 ? "Coba lagi" : "Kirim jawaban"}
                 </Button>
-                <Button variant="outline" disabled={busy || practice.hintCount >= 1} onClick={() => act("practice-hint")}>Minta Petunjuk</Button>
+                <Button variant="outline" disabled={busy || !!localResult || practice.hintCount >= 1} onClick={() => act("practice-hint")}>Minta Petunjuk</Button>
               </>
             )}
           </div>

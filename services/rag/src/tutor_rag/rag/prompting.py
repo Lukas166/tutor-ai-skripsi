@@ -4,6 +4,7 @@ from tutor_rag.core.config import (
     MAX_HISTORY_MESSAGE_CHARS,
     MAX_HISTORY_MESSAGES,
 )
+from tutor_rag.learning.history import conversation_history
 from tutor_rag.rag.templates import (
     CHAT_INSTRUCTION,
     FOLLOWUP_INSTRUCTION,
@@ -58,9 +59,11 @@ def build_prompt(request: PrepareRequest, chunks: list[RetrievedChunk]) -> str:
     # Riwayat datang berurutan dari LMS dan tidak memuat pertanyaan yang sedang dijawab.
     history = (
         "\n".join(
-            f"{'User' if message.sender_type == 'user' else 'Tutor AI'}: "
-            f"{truncate_text(message.content, MAX_HISTORY_MESSAGE_CHARS)}"
-            for message in request.history[-MAX_HISTORY_MESSAGES:]
+            f"{'User' if message['role'] == 'user' else 'Tutor AI'}: {message['content']}"
+            for message in conversation_history(
+                request.history, count=MAX_HISTORY_MESSAGES,
+                content_limit=MAX_HISTORY_MESSAGE_CHARS,
+            )
         )
         or "Belum ada riwayat sebelumnya."
     )
