@@ -178,17 +178,6 @@ function UserFormFields({
         </>
       )}
       <div className="grid gap-2">
-        <Label htmlFor="major">
-          Jurusan <span className="text-muted-foreground font-normal text-xs">(opsional)</span>
-        </Label>
-        <Input
-          id="major"
-          value={form.major || ""}
-          onChange={(e) => setForm({ ...form, major: e.target.value })}
-          placeholder="Contoh: Teknik Informatika"
-        />
-      </div>
-      <div className="grid gap-2">
         <Label htmlFor="faculty">
           Fakultas <span className="text-muted-foreground font-normal text-xs">(opsional)</span>
         </Label>
@@ -196,7 +185,18 @@ function UserFormFields({
           id="faculty"
           value={form.faculty || ""}
           onChange={(e) => setForm({ ...form, faculty: e.target.value })}
-          placeholder="Contoh: FTIP"
+          placeholder="FMIPA"
+        />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="major">
+          Program Studi <span className="text-muted-foreground font-normal text-xs">(opsional)</span>
+        </Label>
+        <Input
+          id="major"
+          value={form.major || ""}
+          onChange={(e) => setForm({ ...form, major: e.target.value })}
+          placeholder="Contoh: Teknik Informatika"
         />
       </div>
     </div>
@@ -397,7 +397,7 @@ export default function UsersPage() {
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Jenjang</TableHead>
-              <TableHead>Jurusan</TableHead>
+              <TableHead>Program Studi</TableHead>
               <TableHead className="w-[80px] text-right pr-6">Aksi</TableHead>
             </TableRow>
           </TableHeader>
