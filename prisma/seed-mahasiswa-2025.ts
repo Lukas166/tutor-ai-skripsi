@@ -3,6 +3,12 @@ import prisma from "../src/lib/prisma";
 
 // Urutan setiap baris mengikuti daftar NPM, nama, dan email yang diberikan.
 const students = [
+  ["140810250078", "Muhamad Irsyad Azharul Haq", "muhamad25060@mail.unpad.ac.id"],
+  ["140810250063", "Djeremy Rieldy Marchiano Panjaitan", "djeremy25001@mail.unpad.ac.id"],
+  ["140810250090", "Razan Ibrahim Nabil", "razan25003@mail.unpad.ac.id"],
+  ["140810250102", "Ghiyats Khoirul Mala", "ghiyats25001@mail.unpad.ac.id"],
+  ["140810250009", "Rasya Islami Akbar", "rasya25001@mail.unpad.ac.id"],
+  ["140810250039", "Tubagus Maula Rafaa Al-ilmi", "mralilmi@gmail.com"],
   ["140810250060", "Rakhi Nathan Bertantra", "rakhi25001@mail.unpad.ac.id"],
   ["140810250092", "Naomi Bennita Eunice Leksauly Marpaung", "naomi25003@mail.unpad.ac.id"],
   ["140810250008", "Shafira Nailah Afifah", "Shafira25001@mail.unpad.ac.id"],
