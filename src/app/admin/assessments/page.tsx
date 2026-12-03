@@ -165,7 +165,6 @@ export default function AdminAssessmentsPage() {
             onSort={() => setOrder(order === "descending" ? "ascending" : "descending")}
             emptyMessage={report.rows.length ? "Tidak ada mahasiswa yang cocok dengan filter." : "Belum ada mahasiswa terdaftar."}
           />
-          <p className="text-sm text-muted-foreground">Perubahan menunjukkan selisih post-test dan pre-test dalam poin persentase.</p>
         </div>
       )}
     </div>
