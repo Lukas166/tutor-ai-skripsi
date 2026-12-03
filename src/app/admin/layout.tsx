@@ -1,15 +1,15 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Loader2, LayoutDashboard, Users, BookOpen } from "lucide-react";
+import { Loader2, LayoutDashboard, Users, BookOpen, ClipboardList } from "lucide-react";
 import { PanelSidebar } from "@/components/panel-sidebar";
 
 const NAV_ITEMS = [
   { title: "Overview", href: "/admin", icon: LayoutDashboard, exact: true },
   { title: "User Management", href: "/admin/users", icon: Users },
   { title: "Course Management", href: "/admin/courses", icon: BookOpen },
+  { title: "Hasil Asesmen", href: "/admin/assessments", icon: ClipboardList },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
