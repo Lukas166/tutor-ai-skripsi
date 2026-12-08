@@ -56,3 +56,6 @@ dist/
 **/.mypy_cache/
 *.py[cod]
 *.egg-info/
+
+# Jupyter notebooks
+**/.ipynb_checkpoints/
