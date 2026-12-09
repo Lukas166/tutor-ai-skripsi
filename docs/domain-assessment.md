@@ -1,44 +1,48 @@
-# Domain pembelajaran dan ITS adaptif
+# Domain pembelajaran dan assessment
 
-## Hubungan dengan mata kuliah LMS
+[Indeks](README.md) · [Database](database.md) · [State adaptif](adaptive-engine-states.md) · [API](api.md)
 
-Tidak ada tabel khusus `rpl_*`. Dataset Excel RPL menjadi data awal pada model yang
-berlaku untuk semua mata kuliah:
+Dokumen ini mengikuti implementasi yang diperiksa pada 9 Desember 2026. Pretest/posttest dijalankan dan dinilai oleh Next.js; Python menangani latihan dan adaptive engine. Keduanya memakai database yang sama.
+
+## 1. Model domain per mata kuliah
+
+Model domain menjelaskan apa yang diajarkan dan diukur: outcome CPMK/Sub-CPMK, topik, konsep, indikator kemampuan, dan bank soal. Tidak ada tabel khusus `rpl_*`; dataset RPL adalah adapter awal untuk schema generik per course.
 
 ```text
 Course
-  ├─ CourseLearningConfig       konfigurasi jumlah soal dan identitas dataset
-  ├─ LearningOutcome           CPMK/Sub-CPMK dan teks resmi sumber
-  ├─ DomainTopic ─ CourseSession (opsional, sesi materi LMS yang sudah ada)
-  │    ├─ DomainConcept
-  │    ├─ DomainIndicator
-  │    └─ QuestionBankItem ─ DomainIndicator
-  ├─ AssessmentAttempt ─ User
-  │    └─ AssessmentItem ─ QuestionBankItem
-  └─ StudentIndicatorProfile ─ User / DomainIndicator / AssessmentItem
+  CourseLearningConfig
+  LearningOutcome -- DomainTopicOutcome -- DomainTopic
+  DomainTopic -- CourseSession (opsional)
+    DomainConcept
+    DomainIndicator -- DomainConcept
+    QuestionBankItem -- DomainIndicator
+  AssessmentAttempt -- User
+    AssessmentItem -- QuestionBankItem / DomainIndicator
+  StudentIndicatorProfile -- User / DomainIndicator / baseline AssessmentItem
+  PracticeSession -- QuestionBankItem / User / AiChatSession (opsional)
+    PracticeEvent
+  StudentLearningProgress -- User
 ```
 
-`courseId` selalu mengacu ke `Course.id` yang nyata. Importer wajib menerima ID
-course tujuan secara eksplisit dan menolak ID yang tidak ada. Tidak ada pencocokan
-judul mata kuliah otomatis. Pada setiap materi, importer memprioritaskan kecocokan
-nama file PDF di dalam course tersebut, lalu memakai `(courseId, orderNumber)` bila
-PDF belum diunggah. Normalisasi nama file hanya dilakukan saat impor; retrieval
-dan penilaian selalu memakai ID database. Sesi yang belum ada ditambahkan tanpa
-mengganti sesi atau PDF existing.
+`DomainTopic.courseSessionId` menghubungkan indikator dengan PDF pada sesi LMS. Metadata nama PDF bukan pengganti FK sesi. Kesalahan pemetaan ini dapat membuat tutor mencari sumber yang salah meskipun bank soal benar.
 
-Kode workbook seperti `RPL-M01`, `RPL-I01`, dan `RPL-PP-01` disimpan utuh dalam `code`.
-Primary key internal dibentuk deterministik dari
-`courseId + kode`, sehingga impor ulang memakai ID yang sama. Constraint
-`(courseId, code)` mencegah duplikasi sekaligus membolehkan dua course menggunakan
-kode sumber yang sama. Relasi internal memakai primary key tersebut, bukan judul.
+## 2. Dataset dan importer RPL
 
-Nama tabel, assessment engine, dan UI tidak bergantung pada RPL. Jumlah soal dibaca
-dari `CourseLearningConfig`, bukan angka 14 yang ditanam di engine. Adapter workbook
-RPL tetap memvalidasi format dataset sumber: 7 materi, 14 indikator, 14 PRE_POST,
-dan 28 PRACTICE. Adapter sumber mata kuliah lain dapat ditambahkan kemudian tanpa
-mengubah tabel assessment atau profil.
+Sumber: [RPL.xlsm](../data/rpl/RPL.xlsm), [workbook.py](../services/rag/src/tutor_rag/domain/workbook.py), dan [importer.py](../services/rag/src/tutor_rag/domain/importer.py).
 
-## Migrasi dan seed
+| Sheet | Isi yang diimpor |
+| --- | --- |
+| `RPS RPL` | Outcome CPMK/Sub-CPMK dan deskripsinya |
+| `Materi RPL` | Tujuh topik `RPL-M01` sampai `RPL-M07`, urutan, sumber PDF/halaman |
+| `Indikator RPL` | Empat belas indikator `RPL-I01` sampai `RPL-I14`, dua per topik |
+| `Soal Pre-Post RPL` | Empat belas soal `PRE_POST`, satu per indikator |
+| `Soal Latihan RPL` | Dua puluh delapan soal `PRACTICE`, dua per indikator |
+
+Pembaca menggunakan ZIP/XML OOXML dan hanya mengambil nilai sel; makro workbook tidak dijalankan. Validator memeriksa kelima sheet, kode/jumlah, distribusi indikator/soal, relasi, CPMK/Sub-CPMK, kolom wajib, empat opsi A–D, dan kunci. Adapter RPL juga memiliki pemeriksaan revisi materi yang spesifik. Dukungan course lain membutuhkan adapter dataset lain; schema generik tidak berarti importer RPL menerima workbook sembarang.
+
+### 2.1 Menjalankan impor
+
+Dari root repository, setelah environment/database siap:
 
 ```powershell
 pnpm exec prisma migrate deploy
@@ -47,192 +51,158 @@ uv sync --project services/rag --locked
 pnpm seed:domain:rpl COURSE_ID_TUJUAN
 ```
 
-Seed menggunakan `data/rpl/RPL.xlsm`. Pembaca hanya mengambil nilai sel tanpa
-menjalankan makro. Alternatif jika uv belum ada di PATH,
-gunakan Python environment proyek langsung:
+Alternatif interpreter pada Windows:
 
 ```powershell
 services/rag/.venv/Scripts/python.exe scripts/data/import-rpl.py COURSE_ID_TUJUAN
 ```
 
-Struktur, relasi, jumlah soal, opsi, dan kunci divalidasi sebelum ditulis. Validasi ini
-bukan peninjauan akademik isi soal. Upsert dan pemetaan dilakukan dalam satu
-transaksi; seed tidak menghapus data LMS atau menimpa baseline mahasiswa.
-`datasetChecksum` mencatat SHA-256 workbook. Empat opsi A-D dari workbook baru,
-kunci, penjelasan,
-metadata PDF/halaman, serta pemetaan CPMK/Sub-CPMK tetap sesuai sumber.
-API dan soal baru hanya menerima A-D. Sesi lama yang masih memuat E ditolak
-dengan pesan untuk memperbarui dataset; data historis tidak dihapus oleh migrasi.
-Status `Draf`/`Status Sumber` dan salinan JSON baris Excel tidak disimpan sebagai kolom
-operasional: saat ini tidak ada alur verifikasi soal yang memakainya. Workbook tetap
-menjadi sumber asli untuk meninjau metadata tersebut. Soal yang diimpor tetap dapat
-dipakai oleh pre-test/latihan; impor tidak berarti isi soal telah disahkan secara akademik.
-PDF asli tidak disertakan workbook: metadata materi disimpan, tetapi tidak dibuat
-file PDF palsu. Bank soal tidak dimasukkan ke tabel Material atau indeks RAG.
+`COURSE_ID_TUJUAN` harus ID course yang sudah ada. Importer tidak memilih course berdasarkan kesamaan judul dan tidak membuat course baru secara implisit.
 
-## Menggunakan fitur
+### 2.2 ID, pemetaan sesi, dan transaksi
 
-1. Terapkan migrasi database dengan `pnpm exec prisma migrate deploy`, lalu jalankan
-   ulang `pnpm dev`. Halaman assessment memakai API Next.js; Tutor AI tetap memakai Python.
-2. Login sebagai mahasiswa yang memiliki enrollment aktif pada course tujuan.
-3. Buka mata kuliah dan baca panduan pre-test sebelum memilih **Mulai Pre-test**.
-4. Pilih satu dari opsi yang tersedia untuk setiap soal. Jawaban tersimpan otomatis ke
-   database; draf yang belum terkonfirmasi juga dipertahankan pada perangkat.
-5. Setelah semua jawaban terisi, pilih **Kirim Jawaban**.
-   Pre-test dan post-test masing-masing berdurasi 15 menit. Tenggat disimpan pada
-   `localStorage` berdasarkan waktu mulai sesi. Saat waktu habis atau halaman dibuka
-   kembali setelah tenggat, jawaban tersimpan dinilai dan soal kosong dihitung salah.
-   Backend juga menolak perubahan
-   jawaban setelah tenggat, tanpa perubahan skema database.
-6. Setelah dikirim, Profil Belajar langsung menampilkan skor pre-test, ringkasan
-   materi dan indikator, serta akses ke materi dan AI Tutor. AI Tutor tidak dapat
-   dibuka sebelum pre-test selesai. **Tinjau jawaban** membuka halaman ulasan
-   per soal. Sebelum post-test selesai, halaman ini hanya menampilkan pilihan
-   mahasiswa dan status benar/salah/kosong.
-7. Pilih **Buka AI Tutor**. Atur PDF melalui Context Materi; pilihan
-   satu materi membatasi retrieval ke PDF tersebut, pilihan semua materi tetap
-   dibatasi course yang diakses. Tanyakan konsep spesifik, misalnya pengumpulan data.
-   Tutor memakai `/courses/{courseId}/tutor` agar layout layar penuh tidak dibungkus
-   panel Mahasiswa; alias lama `/mahasiswa/courses/{courseId}/tutor` diarahkan ke sana.
-8. Terima atau lewati tawaran latihan pada balasan tutor. Dalam mode avatar,
-   gunakan **Buka Latihan Konsep**. Jawaban, hint, remediasi dan riwayat disimpan.
-9. Kembali ke mata kuliah dan pilih **Mulai Post-test** setelah seluruh indikator
-   terpenuhi dari pre-test benar atau dari dua kartu latihan dan tinjauan ulang yang diperlukan.
-   Paket disalin dari snapshot pre-test, termasuk ID soal, urutan dan opsi yang sama.
-10. Setelah post-test dikirim, **Lihat Perbandingan Hasil** menampilkan skor,
-    perubahan poin persentase, jumlah benar, serta perubahan per indikator/materi.
-    Ulasan pre-test dan post-test kini juga membuka kunci serta pembahasan soal.
+Kode workbook tetap tersimpan pada `code`. Primary key deterministik menggunakan UUID v5 dari `learning:<courseId>:<kode>`. Impor ulang memakai ID sama; course berbeda dapat memakai kode RPL sama tanpa bertabrakan.
 
-Alamat halaman bersifat generik:
+Untuk setiap topik, importer menormalkan nama PDF dalam course dan memprioritaskan satu kecocokan sesi dari file yang sudah diunggah. Bila tidak ada kecocokan tunggal, digunakan sesi dengan `(courseId,orderNumber)`, atau sesi dibuat jika belum ada. Karena impor melakukan pemetaan saat dijalankan, unggahan yang mengubah susunan materi mungkin memerlukan pemeriksaan/impor ulang untuk menyelaraskan FK domain.
 
-- `/mahasiswa/courses/{courseId}/pretest`
-- `/mahasiswa/courses/{courseId}/pretest/review`
-- `/mahasiswa/courses/{courseId}/student-profile`
-- `/mahasiswa/courses/{courseId}/posttest`
-- `/mahasiswa/courses/{courseId}/posttest/result`
-- `/mahasiswa/courses/{courseId}/posttest/review`
+Seluruh validasi workbook dilakukan sebelum penulisan. Upsert domain, pemetaan, bank soal, dan konfigurasi dilakukan dalam satu transaksi dengan advisory lock course yang juga dipakai saat memulai assessment. `datasetChecksum` menyimpan SHA-256 workbook.
 
-URL lama `/mahasiswa/courses/{courseId}/pretest/result` diarahkan ke Profil Belajar.
+Impor tidak mengunggah PDF, membuat file palsu, mengindeks bank soal ke RAG, menghapus attempt, atau mengganti baseline mahasiswa. Snapshot attempt/kartu lama tetap memakai isi saat dibentuk. Impor berhasil tidak membuktikan validitas akademik soal; itu memerlukan review isi oleh pengampu.
 
-Course yang belum memiliki konfigurasi domain tidak menampilkan CTA pre-test.
-Login, enrollment aktif, dan role mahasiswa diperiksa di server Next.js untuk semua
-halaman assessment. Python memeriksa lagi akses mahasiswa untuk latihan dan Tutor AI.
-Identitas mahasiswa tidak pernah diterima bebas dari browser.
+## 3. Akses dan navigasi
 
-## Integritas penilaian dan profil
+Assessment hanya tersedia bagi mahasiswa dengan enrollment aktif pada course aktif. Role dan identitas diambil dari session server. API tidak menerima student ID bebas dari browser.
 
-Paket PRE mengambil satu PRE_POST per indikator; PRACTICE tidak diikutkan. Saat sesi
-dibentuk, soal dan kunci disalin ke snapshot privat agar perubahan seed berikutnya
-tidak mengubah penilaian sesi tersebut. API soal hanya mengembalikan ID, nomor,
-pertanyaan, opsi, dan draf pilihan. Kunci, pembahasan, snapshot, dan isCorrect tidak
-dikirim pada API mahasiswa, termasuk setelah pre-test selesai.
-Workbook RPL saat ini menggunakan empat opsi A-D. Pada pergantian dataset, seluruh
-sesi penilaian, profil awal, latihan, dan progres belajar RPL versi lama direset sekali
-setelah persetujuan pemilik data. Metadata adaptif lama pada pesan chat dilepas agar
-kartu latihan yang sudah dihapus tidak muncul lagi. Mahasiswa dapat memulai pre-test
-baru dari paket RPL.xlsm. Reset ini bukan bagian dari seed yang dapat dijalankan ulang;
-impor dataset berikutnya tidak menghapus riwayat mahasiswa.
+| Halaman | Fungsi |
+| --- | --- |
+| `/mahasiswa/courses/{id}/pretest` | Panduan dan pengerjaan PRE |
+| `/mahasiswa/courses/{id}/student-profile` | Hasil awal, profil indikator, progres, dan akses belajar |
+| `/mahasiswa/courses/{id}/posttest` | Panduan dan pengerjaan POST bila tersedia |
+| `/mahasiswa/courses/{id}/posttest/result` | Hasil/perbandingan PRE–POST |
+| `/mahasiswa/courses/{id}/posttest/review` | Ulasan POST setelah submit |
+| `/courses/{id}/tutor` | Tutor layar penuh |
 
-Jawaban bernilai 1 bila sama dengan kunci snapshot dan 0 bila berbeda. Finalisasi
-mengunci attempt dengan `FOR UPDATE`, menilai jawaban, membuat profil, dan menyimpan
-hasil dalam satu transaksi. Submit serentak/retry mengembalikan hasil final yang
-sama, tanpa menambah profil. Jawaban final tidak dapat diubah.
+URL `pretest/result` dan halaman `pretest/review` mengarah ke profil belajar. Endpoint API review PRE tetap ada tetapi tidak menyediakan ulasan jawaban: `assessmentReview(...,"PRE")` selalu menolak dengan 403. Jangan menganggap adanya file route sebagai jaminan fiturnya diizinkan.
 
-Setiap indikator memperoleh `initialScore`, `currentScore` yang sama pada awalnya,
-`evidenceCount=1`, serta status NEEDS_REINFORCEMENT atau INITIAL_POSITIVE_EVIDENCE.
-Sebelum pre-test sah, API menampilkan NOT_ASSESSED tanpa membuat bukti palsu.
-Trigger database melindungi skor/status awal dan sumber baseline dari perubahan.
-Ringkasan materi diturunkan dari profil indikator, bukan disimpan dua kali.
+Course tanpa `CourseLearningConfig` tidak mewajibkan pretest pada tutor dan tidak menyediakan paket PRE. Course tersebut dapat memakai RAG dasar dengan PDF yang siap.
 
-Profil menampilkan status per indikator sesuai spesifikasi, tanpa menghubungkannya
-ke rincian jawaban soal atau memperlihatkan kunci. Satu bukti positif tidak dianggap
-penguasaan penuh. Post-test tidak membuat ulang baseline dan tidak mengubah EMA.
+## 4. Siklus pretest
 
-## Bukti latihan, EMA, dan keputusan tutoring
+### 4.1 Memulai paket
 
-`PracticeSession` memiliki constraint unik mahasiswa/course/soal. Jawaban pertama
-pada setiap soal berbeda memperbarui profil: benar tanpa petunjuk bernilai 1,
-benar dengan petunjuk bernilai 0,5, dan salah bernilai 0. Hanya jawaban pertama
-tanpa petunjuk yang ditandai sebagai bukti mandiri. Rumus:
+`startAssessment(...,"PRE")` mengambil advisory lock course dan mencari attempt existing. Constraint `(studentId,courseId,kind)` membatasi satu attempt PRE dan satu POST per mahasiswa/course. Memulai ulang mengembalikan attempt yang sama.
+
+Paket PRE mengambil seluruh `QuestionBankItem.kind=PRE_POST` untuk course, diurutkan berdasarkan kode indikator. Jumlah soal harus sama dengan `pretestQuestionCount` dan setiap soal harus berasal dari indikator berbeda. Setiap item menyimpan snapshot pertanyaan, opsi, kunci, penjelasan, sumber PDF, dan halaman. Opsi harus tepat A–D.
+
+State tersimpan adalah `IN_PROGRESS` atau `SUBMITTED`. `NOT_STARTED` merupakan nilai presentasi ketika belum ada attempt, bukan baris attempt terpisah.
+
+### 4.2 Payload publik dan draf
+
+Saat `IN_PROGRESS`, API mengirim ID soal, nomor, pertanyaan, opsi, pilihan tersimpan, dan sisa waktu. Kunci, penjelasan, dan snapshot privat tidak dikirim. Setelah submit, `publicAttempt()` mengirim hasil tanpa daftar soal aktif.
+
+UI menyimpan jawaban otomatis ke server melalui PATCH. Draf lokal dan timer membantu pemulihan saat refresh/koneksi gagal; database tetap acuan jawaban yang dinilai. Jawaban dapat dikosongkan dengan `selectedOption=null` selama waktu masih tersedia.
+
+Save mengunci attempt dengan `FOR UPDATE`, memeriksa pemilik/course/jenis/ID attempt, state aktif, tenggat, serta keanggotaan soal. Save ke attempt final atau setelah waktu habis ditolak.
+
+### 4.3 Durasi dan submit
+
+Durasi setiap PRE/POST adalah **15 menit** dari `AssessmentAttempt.startedAt`. Server menghitung sisa waktu dari timestamp tersebut; manipulasi timer browser tidak memperpanjang tenggat server.
+
+Sebelum tenggat, semua soal harus dijawab sebelum submit. Setelah tenggat, submit boleh menilai jawaban tersimpan dan menghitung jawaban kosong sebagai salah. Server tidak menyediakan scheduler untuk otomatis menutup semua attempt kedaluwarsa; UI memicu submit saat waktu habis atau saat melanjutkan sesi yang kedaluwarsa.
+
+Dalam transaksi submit:
+
+1. Lock attempt, lalu kembalikan hasil existing jika sudah `SUBMITTED`.
+2. Validasi jumlah soal, satu indikator per soal, kelengkapan sesuai tenggat, dan format snapshot.
+3. Nilai melalui perbandingan pilihan dengan kunci snapshot; nilai null menjadi salah.
+4. Untuk PRE, buat seluruh profil indikator sekaligus.
+5. Simpan `correctCount`, `percentage`, `submittedAt`, dan state `SUBMITTED`.
+
+```text
+nilai_item = 1 bila selectedOption == correctOption, selain itu 0
+percentage = correctCount / totalQuestions * 100
+```
+
+Submit ulang tidak membuat profil baru. Save/submit bersamaan diserialisasi oleh lock attempt. Bila client menerima timeout, muat ulang hasil sebelum menganggap transaksi gagal.
+
+## 5. Profil awal dan kemampuan terkini
+
+| Field awal | Jika PRE benar | Jika PRE salah/kosong setelah tenggat |
+| --- | --- | --- |
+| `initialScore` | 1 | 0 |
+| `currentScore` | 1 | 0 |
+| `initialStatus` | `INITIAL_POSITIVE_EVIDENCE` | `NEEDS_REINFORCEMENT` |
+| `currentStatus` | Sama dengan status awal | Sama dengan status awal |
+| `evidenceCount` | 1 | 1 |
+
+`baselineItemId` menghubungkan profil ke bukti PRE resmi. Trigger database melindungi field baseline/identitas yang ditentukan fungsi trigger. Latihan memperbarui skor/status terkini dan jumlah bukti, bukan baseline.
+
+Satu jawaban PRE benar adalah bukti positif awal, bukan diagnosis penguasaan penuh. Dalam aturan progres aplikasi, jawaban tersebut langsung memenuhi indikator sebagai `PRETEST_MET`. Jadi status kemampuan dan kelayakan progres tidak boleh dibaca sebagai satu hal.
+
+API profil menyajikan topik, indikator, skor/status awal/terkini, jumlah bukti, dan tahap belajar. Rata-rata topik dihitung dari skor indikator yang tersedia. `positiveCount` dan `reinforcementCount` merangkum baseline, sehingga tidak otomatis berkurang/bertambah saat latihan mengubah kemampuan terkini.
+
+## 6. Latihan dan EMA
+
+Soal latihan berasal dari bank `PRACTICE`, bukan dibuat LLM. Setiap mahasiswa/course/soal hanya mempunyai satu `PracticeSession`. Tawaran, penerimaan, jawaban, hint, pemulihan kartu, dan state terperinci ada di [adaptive engine](adaptive-engine-states.md).
+
+Jawaban pertama per sesi memperbarui EMA:
 
 ```text
 EMA_baru = (1 - emaAlpha) * EMA_lama + emaAlpha * hasil
+hasil = 1 jika benar tanpa hint
+hasil = 0.5 jika benar dengan hint
+hasil = 0 jika salah
 ```
 
-`PracticeEvent` menyimpan requestId, jawaban, benar/salah, kondisi bantuan, alpha,
-EMA sebelum/sesudah, feedback dan sumber. Lock sesi dan profil, constraint requestId
-serta hitungan `answerCount` mencegah pembaruan ganda. Hint sendiri tidak mengubah
-EMA; jawaban pertama setelah hint memperbarui EMA dan jumlah bukti dengan bobot
-setengah jika benar. Jawaban ulang tidak mengubah EMA. Riwayat ini tetap ada
-jika chat dihapus karena relasi chat memakai `SET NULL`, bukan cascade penilaian.
-Tawaran yang dilewati sebelum dibuka dapat ditawarkan kembali dan tidak dianggap
-bukti/soal yang telah dikerjakan. Setelah jawaban salah, Tutor AI membahasnya di
-chat dan mahasiswa dapat mencoba soal yang sama sampai benar. Jawaban ulang tidak
-mengubah EMA; riwayat tetap utuh.
-Ketika soal masih terbuka tanpa jawaban/hint, permintaan penjelasan untuk indikator
-yang sama diarahkan ke tombol hint. Input chat dikunci sampai jawaban pertama
-terkirim, sehingga bantuan lewat chat tidak dianggap sebagai jawaban mandiri.
+Jawaban pertama menambah `evidenceCount` walaupun memakai hint. Field `independent` hanya true untuk jawaban pertama tanpa hint. Jawaban ulang dan hint sendiri tidak menghitung ulang EMA. Jawaban benar setelah beberapa percobaan menutup kartu sebagai `COMPLETED`, tetapi tidak memperbaiki kembali EMA dari jawaban pertama.
 
-Konfigurasi ada pada `course_learning_config` per course, tanpa tambahan env wajib:
-
-| Kolom | Default | Penggunaan |
+| Konfigurasi course | Default | Pemakaian |
 | --- | --- | --- |
-| emaAlpha | 0.3 | Bobot bukti latihan baru |
-| developingThreshold | 0.5 | Batas sinyal berkembang setelah ada latihan mandiri |
-| readyThreshold | 0.8 | Batas sinyal siap lanjut setelah ada latihan mandiri |
-| minimumStudySeconds | 0 | Data konfigurasi lama; tidak membuka post-test |
+| `emaAlpha` | 0.3 | Bobot hasil jawaban pertama baru |
+| `developingThreshold` | 0.5 | Batas status berkembang dan kebutuhan review progres |
+| `readyThreshold` | 0.8 | Batas status kemampuan siap lanjut |
+| `minimumStudySeconds` | 0 | Field lama; tidak menjadi gate posttest saat ini |
 
-Angka default adalah pengaturan aplikasi, bukan standar ilmiah. Tidak ada batas
-waktu pre/post yang dipaksakan. Status operasional diturunkan dari skor dan jumlah
-bukti yang tersimpan: NOT_ASSESSED, NEEDS_REINFORCEMENT, INITIAL_POSITIVE_EVIDENCE,
-DEVELOPING, READY_TO_ADVANCE. Nilai ringkasan materi dihitung dari indikator.
-`currentStatus` menyimpan sinyal saat pembaruan bukti. Learner Model Python menghitung
-tahap indikator dan kelayakan post-test, lalu menyimpannya sebagai `progressSnapshot`
-di `student_learning_progress`. API Next.js membaca snapshot ini untuk halaman LMS;
-TypeScript tidak menjalankan Adaptive Engine.
+Nilai default adalah keputusan konfigurasi aplikasi. Tidak ada klaim bahwa ambang tersebut merupakan standar ilmiah yang sudah divalidasi.
 
-Python memetakan pesan ke daftar indikator resmi dalam materi terpilih, membaca
-profil terbaru, lalu memutuskan FOUNDATION, APPLICATION, CLARIFY atau REVIEW.
-Pemetaan eksplisit didahulukan; usulan LLM terstruktur divalidasi terhadap ID resmi.
-Tidak ada indikator acak atau perubahan skor dari percakapan. Retrieval tetap
-mengikat courseId dan materialId; konteks indikator dapat mempersempit sesi materi.
-Tanpa sumber, respons mengakui keterbatasannya. Soal hanya berasal dari PRACTICE,
-bukan generasi LLM. Hint/remediasi tidak menerima kunci atau opsi jawaban dari bank.
+## 7. Kesiapan posttest
 
-Post-test tersedia setelah pre-test selesai dan seluruh indikator terpenuhi. Indikator
-dengan pre-test benar langsung terpenuhi dan dilewati dalam prioritas pengajaran, tetapi
-materinya tetap dapat ditanyakan atau dilatih secara opsional. Indikator yang salah pada
-pre-test perlu dua kartu dijawab benar; EMA rendah memerlukan balasan tinjauan ulang
-bersumber PDF setelah kedua kartu. EMA rendah sendiri tidak menjadi nilai lulus.
-Perbandingan benar/salah per indikator baru dikirim setelah
-rangkaian post-test selesai.
+POST tersedia setelah PRE submit dan seluruh indikator bertahap `PRETEST_MET` atau `COMPLETED`. Jika attempt POST sudah ada, API tetap memperbolehkan melanjutkan/melihat attempt existing.
 
-## PDF dan OCR
+Untuk indikator baseline salah, progres Python memerlukan:
 
-Unggah/retry memakai mekanisme materi LMS yang sudah ada. Worker Python mengisi
-material_page dan material_chunk dengan course/sesi/halaman. Tunggu status ready
-sebelum memilih dokumen sebagai konteks tutor. `MaterialRepository.claim(course_id)`
-dapat membatasi pemrosesan ulang ke satu course; worker aplikasi tetap memakai
-antrean existing dengan lease dan SKIP LOCKED.
+1. Bank memiliki sedikitnya dua soal latihan.
+2. Ada pembelajaran bersumber yang tercatat sebagai `LEARN` atau `PRACTICE_FOLLOWUP`.
+3. Dua kartu berbeda berstatus `COMPLETED` setelah pernah dijawab.
+4. Bila EMA masih di bawah `developingThreshold`, ada pesan `LEARN` bersumber sesudah waktu kartu terakhir selesai.
 
-OCR memakai konfigurasi eksplisit, PATH, runtime lokal `.tools/tesseract/tesseract.exe`,
-atau instalasi Windows standar. Data eng.traineddata dan ind.traineddata dibaca dari
-root proyek. Binary lokal diabaikan Git dan harus disediakan lagi pada mesin lain.
-Unduhan Windows tersedia melalui [dokumentasi Tesseract](https://github.com/UB-Mannheim/tesseract/wiki).
-Jika executable OCR tidak tersedia, cek metadata halaman: status ready saja tidak
-menjamin PDF scan memiliki cakupan teks yang lengkap.
+EMA rendah bukan larangan permanen posttest setelah review terpenuhi. Dua kartu selesai juga tidak sama dengan dua jawaban pertama benar tanpa bantuan. Indikator baseline benar tetap `PRETEST_MET` meski latihan opsional berikutnya menurunkan EMA.
 
-Pada database pengembangan, tujuh PDF RPL telah diproses ulang: 347 halaman disimpan
-dan 351 chunk ber-embedding dipublikasikan. Semua dokumen ready, tanpa error OCR.
-Satu halaman UML tidak menghasilkan teks; halaman kosong tidak diberi chunk palsu.
+Python menghitung progres dari pesan/kartu yang tersimpan dan menulis `progressSnapshot` setelah interaksi belajar/latihan. Next.js membaca snapshot serta profil untuk UI dan gate POST. Tidak ada syarat menunggu `minimumStudySeconds`; `remainingStudySeconds` pada hasil LMS bernilai 0.
 
-## Validasi pengembangan lanjutan
+## 8. Posttest dan hasil akhir
 
-Migrasi `20261030010000_adaptive_learning` diterapkan dan client Prisma diregenerasi.
-Migrasi `20261030020000_persist_learner_status` menambahkan status operasional tersimpan
-dan mengisi status profil existing tanpa mengubah baseline atau nilai performa.
-Seed RPL dijalankan kembali untuk memperbaiki relasi PDF tanpa mengganti baseline.
-Pemeriksaan TypeScript, ESLint perubahan, Ruff, Mypy, dan build produksi dijalankan.
-Tidak dibuat atau dijalankan automated test/test suite untuk tahap lanjutan ini.
-Alur interaktif perlu dicoba manual melalui langkah di atas; build dan pemeriksaan
-statis tidak menggantikan pemeriksaan visual atau hasil percakapan LLM.
+POST menyalin snapshot soal dari PRE yang sudah final, termasuk question ID, indicator ID, urutan, opsi, dan kunci. Paket tidak diambil ulang dari bank versi terbaru. Durasi/save/submit menggunakan logika assessment yang sama, tetapi submit POST tidak membuat baseline atau mengubah EMA.
+
+Setelah PRE dan POST sama-sama submit, API perbandingan mengirim skor, delta dalam **poin persentase**, serta hasil benar/salah per indikator yang dikelompokkan menurut topik. Sebelum lengkap, `completed=false`, `delta=null`, dan daftar topik perbandingan kosong.
+
+Review POST membutuhkan POST `SUBMITTED`, lalu dapat mengirim opsi benar, benar/salah, dan penjelasan. Review PRE tetap 403 pada implementasi saat ini, termasuk setelah POST selesai.
+
+Admin dapat membaca ringkasan nilai mahasiswa per course melalui halaman `/admin/assessments` dan API `/api/admin/assessments`. Ini readout nilai, bukan endpoint reset attempt atau perubahan baseline.
+
+## 9. Integritas dan batas implementasi
+
+- Kunci PRE/POST tetap di server selama pengerjaan; grading memakai snapshot server.
+- Respons kartu latihan Next.js saat `ACTIVE`/`COMPLETED` menyertakan `answerKey` untuk feedback optimistis browser. Kunci itu dapat dilihat pada network response; penilaian resmi tetap di Python. Jangan menyatakan seluruh kunci latihan selalu tersembunyi.
+- Hint Python menerima opsi, kunci, penjelasan bank, dan konteks retrieval secara internal. Prompt melarang mengungkap jawaban; larangan prompt bukan bukti tidak pernah terjadi kebocoran semantik.
+- Request ID dan lock mencegah penghitungan ulang operasi yang sama; refresh dengan ID baru tidak otomatis merupakan retry identik.
+- Penilaian kartu commit sebelum pembahasan LLM. Kegagalan follow-up tidak menghilangkan event nilai.
+- Seed domain tidak mereset histori. Tidak ada endpoint reset massal yang didokumentasikan sebagai bagian penggunaan normal.
+- Angka jumlah halaman/chunk pada deployment harus diukur dari database aktual; jumlah dataset tidak membuktikan jumlah PDF yang sudah siap.
+
+## 10. Sumber implementasi
+
+- [Assessment LMS](../src/lib/assessment/lms-service.ts), [pemeriksaan request](../src/lib/assessment/lms-request.ts), [timer UI](../src/lib/assessment/timer.ts).
+- [Progres LMS](../src/lib/assessment/progress.ts), [progres Python](../services/rag/src/tutor_rag/learning/progress.py).
+- [Praktik/EMA Python](../services/rag/src/tutor_rag/learning/practice.py), [akses kartu Next.js](../src/lib/assessment/practice-session.ts).
+- [Migrasi domain](../prisma/migrations/20261030000000_add_domain_assessment_profiles/migration.sql), [migrasi latihan](../prisma/migrations/20261030010000_adaptive_learning/migration.sql).

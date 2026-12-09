@@ -1,5 +1,8 @@
 # Evaluasi RAG ITS dengan RAGAS
 
+Lihat juga [dokumentasi evaluasi sistem](../docs/evaluation.md),
+[pipeline RAG](../docs/rag.md), dan [indeks dokumentasi](../docs/README.md).
+
 Dataset dan notebook mendokumentasikan pipeline RAG ITS dan evaluasi RAGAS.
 Source utama serta dependency aplikasi ITS tidak diubah.
 

@@ -1,163 +1,86 @@
 # Tutor AI
-> Mini LMS Berbasis AI Personalisasi dengan Teknologi Retrieval-Augmented Generation (RAG)
 
-![Next.js](https://img.shields.io/badge/Next.js-16.2.2-black?logo=next.js)
-![React](https://img.shields.io/badge/React-19.2-blue?logo=react)
-![Prisma](https://img.shields.io/badge/Prisma-7.8-1B222D?logo=prisma)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwind-css)
-![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178C6?logo=typescript)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
+Mini LMS dan Intelligent Tutoring System (ITS) berbasis Retrieval-Augmented Generation (RAG). Mahasiswa mengikuti pretest, memperoleh profil indikator, belajar dari PDF melalui tutor chat, mengerjakan kartu latihan, lalu mengikuti posttest setelah syarat pembelajaran terpenuhi.
 
-## Visual Preview
+**Dokumentasi lengkap tersedia di [docs/README.md](docs/README.md).** Dokumentasi mengikuti source code yang diperiksa pada 9 Desember 2026.
 
-Tutor AI menyediakan antarmuka pengguna yang terintegrasi untuk memberikan pengalaman belajar terbaik melalui percakapan kontekstual dan rendering avatar 3D.
+## Fitur utama
 
-![Tutor AI Avatar](./public/result/avatar.png)
-*Tampilan Avatar 3D interaktif yang memberikan pengalaman belajar personal.*
+- Pengelolaan pengguna, course, pengampu, enrollment dengan kunci, sesi, serta materi PDF/link/text berdasarkan role admin, dosen, dan mahasiswa.
+- Ingestion PDF asinkron: embedded text dan OCR Inggris/Indonesia, cleaning, chunking per halaman, embedding Gemini, dan indeks pgvector.
+- Tutor chat dengan streaming, pilihan konteks materi, riwayat, sumber file/halaman, pembuka profil, serta pembahasan otomatis latihan.
+- Pretest/posttest 15 menit, empat opsi A–D, draf tersimpan, snapshot paket soal, penilaian server, profil belajar, dan perbandingan hasil.
+- Pembelajaran adaptif berdasarkan indikator: prioritas belajar, dua kartu untuk indikator yang belum terpenuhi, satu hint per sesi, EMA jawaban pertama, dan review bila diperlukan.
+- Input suara melalui Groq STT dan pembacaan jawaban melalui Web Speech API browser.
+- Notebook evaluasi RAGAS untuk RAG dasar, terpisah dari runtime LMS.
 
-![Tutor AI Chat Interface](./public/result/chat.png)
-*Antarmuka obrolan yang mendukung rendering Markdown dan persamaan matematika secara langsung.*
+Kontrak tutor aktif saat ini hanya mode `chat`. Aset/dependensi avatar dan konfigurasi ElevenLabs masih ada dalam repository, tetapi tidak dipakai sebagai jalur tutor avatar/TTS ElevenLabs aktif. Personalisasi aktif memakai profil indikator/progres; prompt Python tidak memilih gaya S1/S2/S3 dari tabel prompt lama.
 
-## Table of Contents
-- [Fitur Utama](#fitur-utama)
-- [Arsitektur Sistem](#arsitektur-sistem)
-- [Dependensi Sistem](#dependensi-sistem)
-- [Panduan Instalasi & Quickstart](#panduan-instalasi--quickstart)
-- [Penggunaan dan Pengembangan](#penggunaan-dan-pengembangan)
-- [Lisensi](#lisensi)
+## Arsitektur singkat
 
-## Fitur Utama
-
-Fitur domain pembelajaran, pre-test, dan Student Profile awal tersedia untuk course
-yang telah dikonfigurasi. Tabelnya generik per mata kuliah; dataset RPL menjadi
-impor awal. Lihat [rancangan, seed, dan cara penggunaan](docs/domain-assessment.md).
-
-1. **Mini Learning Management System (LMS)**
-   Manajemen terpadu untuk mata kuliah dan pendaftaran mandiri menggunakan kunci registrasi (Enrollment Key). Dosen dapat mengatur sesi pembelajaran secara terstruktur.
-
-2. **AI Tutor Berbasis Retrieval-Augmented Generation (RAG)**
-   Sistem mengekstrak teks dari materi PDF secara otomatis (termasuk penggunaan OCR untuk materi berbentuk gambar). Jawaban AI selalu merujuk pada basis pengetahuan dokumen yang diunggah, meminimalisir risiko halusinasi informasi.
-
-3. **Personalisasi Profil Mahasiswa**
-   AI menyesuaikan kompleksitas jawaban berdasarkan jenjang studi:
-   - S1 (Sarjana): Menggunakan analogi sederhana.
-   - S2 (Magister): Berfokus pada teknis dan implementasi.
-   - S3 (Doktor): Penjelasan analitis, formal, dan berorientasi riset.
-
-4. **Interaksi Multimodal**
-   Dukungan untuk Text-to-Speech (TTS) melalui ElevenLabs, konversi Speech-to-Text (STT) untuk masukan pengguna, serta dukungan Markdown dan LaTeX untuk formula matematika. Pengalaman diperkaya dengan integrasi Avatar 3D yang dirender via React Three Fiber.
-
-5. **Pemrosesan Asinkron (Background Processing)**
-   Proses pemotongan (chunking) dan embedding dokumen yang berat dipisahkan dari server utama menggunakan background worker untuk mempertahankan stabilitas dan latensi sistem inti.
-
-## Arsitektur Sistem
-
-Seluruh pemrosesan dokumen dan generasi jawaban RAG berjalan di layanan Python
-[`services/rag`](services/rag/README.md). Next.js menangani UI, autentikasi,
-otorisasi, dan sesi chat. Backend AI dan worker dokumen otomatis dijalankan bersama
-LMS melalui `pnpm dev`; lihat panduan layanan untuk struktur kode dan alur integrasinya.
-
-Arsitektur sistem dibangun di atas infrastruktur modern dengan pemisahan tugas yang jelas:
-- **Frontend Layer:** Dibangun dengan React 19 dan Next.js 16 (App Router), menampilkan UI dinamis dan Avatar 3D interaktif.
-- **Backend & API Layer:** Memanfaatkan Next.js Route Handlers untuk menjembatani komunikasi ke layanan LLM dan database.
-- **Authentication:** Menggunakan Better Auth untuk implementasi Role-Based Access Control (RBAC).
-- **Data & Storage:** 
-  - Relasional Data: PostgreSQL via Prisma ORM.
-  - Vektor & Dokumen: Supabase (pgvector) untuk manajemen data tidak terstruktur.
-- **RAG Pipeline:**
-  - Parser PDFium dan Tesseract OCR berjalan di Python.
-  - Chunking menggunakan LangChain Text Splitters untuk Python.
-  - Embedding dan jawaban chat/avatar menggunakan Google Gemini melalui Python.
-
-## Dependensi Sistem
-
-Berikut adalah library utama pendukung sistem ini:
-- **Core Framework:** Next.js 16.2.2, React 19.2.4
-- **Database ORM:** `@prisma/client`, `@prisma/adapter-pg`
-- **Authentication:** `better-auth`
-- **AI & ML Integration (Python):** `google-genai`, `langchain-text-splitters`, `psycopg`
-- **File Parsing & OCR (Python):** `pypdfium2`, `pytesseract`, executable Tesseract 5
-- **Speech-to-Text (Next.js):** `groq-sdk`
-- **User Interface:** `tailwindcss` (v4), `shadcn/ui`, `lucide-react`, `react-markdown`, `katex`
-- **Multimodal & 3D:** `@elevenlabs/elevenlabs-js`, `three`, `@react-three/fiber`, `@react-three/drei`
-- **Development Tooling:** `concurrently`, `tsx`, `typescript`
-
-## Panduan Instalasi & Quickstart
-
-Langkah-langkah berikut akan membantu Anda menjalankan proyek ini di environment lokal Anda.
-
-### 1. Prasyarat (Prerequisites)
-Pastikan environment pengembangan Anda memenuhi persyaratan berikut:
-- **Node.js**: Direkomendasikan versi 20 LTS atau yang lebih baru.
-- **pnpm**: Package manager (dapat diinstal melalui `npm install -g pnpm`).
-- **Python 3.12 atau 3.13** dan **uv**: Runtime dan pengelola dependensi layanan RAG.
-- **Tesseract 5**: Executable OCR untuk memproses halaman PDF hasil pemindaian.
-- **PostgreSQL**: Server database aktif, baik lokal maupun cloud (contoh: Supabase, Neon).
-- **Supabase Project**: Dengan ekstensi pgvector yang telah diaktifkan.
-- **API Keys**: Dapatkan kunci akses dari [Google AI Studio](https://aistudio.google.com/), [Groq Console](https://console.groq.com/), dan [ElevenLabs](https://elevenlabs.io/).
-
-### 2. Kloning Repositori
-Lakukan kloning repositori ke mesin lokal Anda:
-```bash
-git clone <url-repositori-tutor-ai>
-cd tutor-ai
+```mermaid
+flowchart LR
+    Browser[Browser] --> Next[Next.js dan Better Auth]
+    Next --> DB[(PostgreSQL dan pgvector)]
+    Next --> Storage[Supabase Storage]
+    Next -->|HTTP internal| Python[FastAPI dan adaptive engine]
+    Python --> DB
+    Python --> Gemini[Google Gemini]
+    Python --> Worker[Thread ingestion PDF]
+    Worker --> Storage
+    Worker --> DB
+    Worker --> Gemini
+    Next --> Groq[Groq STT]
 ```
 
-### 3. Instalasi Dependensi
-Instal seluruh package dan dependensi dengan perintah:
-```bash
-pnpm install
+Next.js menangani UI, autentikasi/otorisasi, data LMS, pretest/posttest, serta penyimpanan pesan. Python menangani OCR/embedding/retrieval/generasi, latihan/EMA, dan penghitungan progres. Keduanya memakai PostgreSQL yang sama. PDF asli berada di Supabase Storage; embedding berada di tabel PostgreSQL, bukan database AI terpisah.
+
+Teknologi utama: Next.js 16.2.2, React 19.2.4, TypeScript, Tailwind CSS 4, shadcn/Radix, Prisma 7, Better Auth, Python 3.12/3.13, FastAPI, psycopg, PDFium, Tesseract, LangChain text splitters, dan Google GenAI SDK. Versi dependency lengkap mengikuti [package.json](package.json), [pyproject.toml](services/rag/pyproject.toml), dan lockfile.
+
+## Menjalankan proyek
+
+Siapkan Node.js/pnpm, Python yang sesuai pyproject, uv, PostgreSQL dengan pgvector, bucket Supabase Storage, Gemini key, serta Tesseract dengan data bahasa `eng`/`ind`. Buat `.env` dari [.env.example](.env.example) bila belum ada; isi konfigurasi autentikasi, database runtime/migrasi, Storage, dan token internal yang sama untuk Next.js/Python.
+
+Dari root repository:
+
+```powershell
+pnpm install --frozen-lockfile
 uv sync --project services/rag --locked
+pnpm exec prisma migrate deploy
+pnpm exec prisma generate
+pnpm dev
 ```
 
-### 4. Konfigurasi Environment Variables
-Salin contoh konfigurasi ke dalam file `.env`:
-```bash
-cp .env.example .env
+`pnpm dev` menjalankan Next.js, API Python dengan reload, dan thread worker ingestion. Launcher otomatis memakai `services/rag/.venv`; bila uv lokal tersedia, `.tools/uv/uv.exe` dapat menggantikan `uv`.
+
+Seed demo opsional: `pnpm exec prisma db seed`. Setelah course tujuan dibuat, impor model domain dengan `pnpm seed:domain:rpl COURSE_ID_TUJUAN`, lalu unggah/periksa PDF sesuai sesi. Seed domain tidak mengunggah PDF atau mereset histori mahasiswa. Akun demo memakai kredensial contoh dari seed; gunakan sesuai kebutuhan environment pengembangan.
+
+Produksi satu host: `pnpm build` lalu `pnpm start`. Deployment terpisah memakai `pnpm start:next` serta proses Uvicorn yang dikelola sendiri. Lihat [panduan operasional](docs/operations.md) untuk seluruh environment, setup OCR, asumsi migrasi Supabase, pemeriksaan, dan troubleshooting.
+
+## Dokumentasi
+
+| Panduan | Cakupan |
+| --- | --- |
+| [Indeks dokumentasi](docs/README.md) | Peta dokumen, istilah, fitur aktif, dan struktur kode |
+| [Arsitektur](docs/architecture.md) | Komponen, alur data, batas layanan, akses, dan transaksi |
+| [Sistem RAG](docs/rag.md) | Ingestion, OCR, chunking, embedding, retrieval, prompt, dan stream |
+| [Database](docs/database.md) | Semua model, relasi, constraint, indeks, dan Storage |
+| [Domain/assessment](docs/domain-assessment.md) | Impor RPL, PRE/POST, profil awal, dan integritas nilai |
+| [Adaptive engine](docs/adaptive-engine-states.md) | Intent, prioritas, kartu, hint, EMA, progres, serta gate POST |
+| [API](docs/api.md) | Inventaris route, payload, SSE/NDJSON, dan endpoint Python |
+| [Frontend](docs/frontend.md) | Navigasi role, komponen, state, assessment, dan suara |
+| [Operasional](docs/operations.md) | Instalasi, environment, migrasi, deployment, test, dan pemulihan |
+| [Evaluasi RAGAS](docs/evaluation.md) | Eksperimen, dataset, metrik, dan batas interpretasi |
+
+Panduan lokal layanan: [services/rag/README.md](services/rag/README.md). Panduan notebook: [ragas/README.md](ragas/README.md).
+
+## Pemeriksaan pengembangan
+
+```powershell
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm exec tsx --test src/lib/tutor-ai/practice-access.test.ts
+uv run --project services/rag --locked python -m unittest discover -s services/rag/tests
 ```
-Buka file `.env` di teks editor dan lengkapi konfigurasi berikut:
-```env
-BETTER_AUTH_SECRET="your-secure-random-string"
-DATABASE_URL="postgresql://user:password@localhost:5432/tutor-ai"
-GEMINI_API_KEY="AIzaSy..."
-GROQ_API_KEY="gsk_..."
-SUPABASE_URL="https://xxx.supabase.co"
-SUPABASE_SERVICE_ROLE_KEY="eyJhbGciOiJIUz..."
-ELEVENLABS_API_KEY="sk_..."
-RAG_SERVICE_URL="http://127.0.0.1:8001"
-RAG_SERVICE_PORT=8001
-RAG_SERVICE_TOKEN="token-acak-yang-sama-pada-next-dan-python"
-```
 
-### 5. Setup dan Migrasi Database
-Selaraskan skema Prisma dengan struktur database Anda:
-```bash
-pnpm dlx prisma db push
-```
-
-### 6. Menjalankan Server (Development Mode)
-Aplikasi menjalankan server Next.js dan backend AI Python, termasuk worker dokumennya:
-```bash
-pnpm run dev
-```
-Setelah proses kompilasi selesai, aplikasi dapat diakses melalui browser pada `http://localhost:3000`.
-
-## Penggunaan dan Pengembangan
-
-### Pemrosesan Dokumen Latar Belakang
-Worker dokumen mengikuti siklus hidup API Python. Upload atau retry materi dari LMS
-memasukkan dokumen ke antrean database, lalu worker mengekstrak PDF/OCR, membentuk
-chunk, dan menyimpan embedding. Tunggu status materi `ready` sebelum memakainya
-sebagai sumber tutor. Folder dan tahapan kode dijelaskan di
-[panduan backend AI](services/rag/README.md).
-
-### Format Respon Markdown
-Sistem dirancang untuk mendukung balasan AI dengan format Markdown dan sintaks LaTeX. Sebagai contoh persamaan gaya gravitasi:
-
-$$ F = G \frac{m_1 m_2}{r^2} $$
-
-Komponen antarmuka pada sisi klien (client-side) akan secara otomatis memproses luaran di atas menggunakan plugin Remark dan KaTeX untuk rendering yang sempurna.
-
-## Lisensi
-
-Proyek ini berada di bawah [MIT License](LICENSE). Hak cipta © 2026 Tutor AI.
+Pemeriksaan statis Python dan skenario smoke test tersedia pada [operasional](docs/operations.md). Health API hanya menguji proses hidup; kualitas OCR, retrieval, jawaban LLM, dan hasil belajar memerlukan pemeriksaan tersendiri.
