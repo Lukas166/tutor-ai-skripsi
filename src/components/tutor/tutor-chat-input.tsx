@@ -1,16 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowUp, Check, ChevronDown, Loader2, Mic, Square, X } from "lucide-react";
+import { ArrowUp, Check, Loader2, Mic, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipContent,
@@ -18,15 +10,14 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-export type TutorPanelMode = "chat" | "avatar";
 
 export type TutorChatInputProps = {
   input: string;
   setInput: (value: string) => void;
-  panelMode: TutorPanelMode;
-  setPanelMode: (mode: TutorPanelMode) => void;
   placement?: "floating" | "inline";
   sending: boolean;
+  pendingPracticeReply?: boolean;
+  practiceLocked?: boolean;
   recording: boolean;
   transcribing: boolean;
   recordingLevels: number[];
@@ -40,10 +31,6 @@ export type TutorChatInputProps = {
 
 const RECORDING_BAR_COUNT = 96;
 const EMPTY_RECORDING_LEVELS = Array.from({ length: RECORDING_BAR_COUNT }, () => 0);
-const PANEL_MODE_LABEL: Record<TutorPanelMode, string> = {
-  chat: "Chat",
-  avatar: "Avatar",
-};
 
 function InputButtonTooltip({
   label,
@@ -75,10 +62,10 @@ function InputButtonTooltip({
 export function TutorChatInput({
   input,
   setInput,
-  panelMode,
-  setPanelMode,
   placement = "floating",
   sending,
+  pendingPracticeReply = false,
+  practiceLocked = false,
   recording,
   transcribing,
   recordingLevels,
@@ -89,7 +76,7 @@ export function TutorChatInput({
   handleConfirmRecording,
   textareaRef,
 }: TutorChatInputProps) {
-  const submitDisabled = (!input.trim() && !recording) || transcribing;
+  const submitDisabled = practiceLocked || (!input.trim() && !recording) || transcribing || pendingPracticeReply;
   const visualLevels =
     recordingLevels.length === RECORDING_BAR_COUNT ? recordingLevels : EMPTY_RECORDING_LEVELS;
 
@@ -154,7 +141,10 @@ export function TutorChatInput({
 
       {/* Input container */}
       <div className={cn("w-full", isFloating ? "bg-background px-5 pb-4 pt-0" : "px-0")}>
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg shadow-black/5">
+        <div className={cn(
+          "mx-auto flex w-full max-w-3xl flex-col gap-1.5 rounded-2xl border p-1.5 shadow-lg shadow-black/5",
+          practiceLocked ? "bg-muted/70" : "bg-card",
+        )}>
           <div className="min-h-11 w-full">
             {recording ? (
               <div className="flex h-11 min-w-0 items-center px-4">
@@ -178,59 +168,18 @@ export function TutorChatInput({
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey) {
                     event.preventDefault();
-                    if (sending) return;
+                    if (sending || pendingPracticeReply || practiceLocked) return;
                     void handleSend();
                   }
                 }}
-                placeholder="Tulis pertanyaan..."
+                placeholder={practiceLocked ? "Selesaikan latihan..." : "Tulis pertanyaan..."}
+                disabled={practiceLocked}
                 rows={1}
-                className="block box-border h-11 min-h-11 max-h-40 w-full resize-none overflow-y-auto bg-transparent px-4 pb-2 pt-3.5 text-sm leading-[22px] outline-none placeholder:text-muted-foreground"
+                className="block box-border h-11 min-h-11 max-h-40 w-full resize-none overflow-y-auto bg-transparent px-4 pb-2 pt-3.5 text-sm leading-[22px] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
               />
             )}
           </div>
           <div className="flex w-full items-center justify-end gap-1 px-1 py-1">
-            <DropdownMenu>
-              <InputButtonTooltip label="Switch Mode">
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-10 shrink-0 rounded-xl border-0 bg-transparent px-3 text-sm font-normal text-black shadow-none hover:bg-muted hover:text-black data-[state=open]:bg-muted data-[state=open]:text-black"
-                    aria-label="Switch Mode"
-                  >
-                    {PANEL_MODE_LABEL[panelMode]}
-                    <ChevronDown className="size-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-              </InputButtonTooltip>
-              <DropdownMenuContent
-                align="end"
-                side="top"
-                sideOffset={8}
-                className="w-(--radix-dropdown-menu-trigger-width) min-w-32 rounded-xl p-1.5"
-              >
-                <DropdownMenuGroup>
-                  <DropdownMenuRadioGroup
-                    value={panelMode}
-                    onValueChange={(value) => setPanelMode(value as TutorPanelMode)}
-                    className="flex flex-col gap-1"
-                  >
-                    <DropdownMenuRadioItem
-                      value="chat"
-                      className="h-9 rounded-lg px-3 text-sm data-[state=checked]:bg-muted focus:bg-muted focus:text-inherit"
-                    >
-                      Chat
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem
-                      value="avatar"
-                      className="h-9 rounded-lg px-3 text-sm data-[state=checked]:bg-muted focus:bg-muted focus:text-inherit"
-                    >
-                      Avatar
-                    </DropdownMenuRadioItem>
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
             <InputButtonTooltip
               label={transcribing ? "Memproses..." : recording ? "Cancel" : "Voice input"}
               shortcut={recording ? "Esc" : undefined}
@@ -241,7 +190,7 @@ export function TutorChatInput({
                 variant="ghost"
                 className="size-10 shrink-0 rounded-xl border-0 bg-transparent text-black shadow-none hover:bg-muted hover:text-black"
                 onClick={recording ? handleCancelRecording : () => void handleStartRecording()}
-                disabled={sending || transcribing}
+                disabled={practiceLocked || sending || pendingPracticeReply || transcribing}
                 aria-label={transcribing ? "Memproses rekaman" : recording ? "Cancel" : "Voice input"}
               >
                 {transcribing ? (
@@ -266,7 +215,7 @@ export function TutorChatInput({
               </InputButtonTooltip>
             ) : (
               <InputButtonTooltip
-                label={recording ? "Finish" : "Send Prompt"}
+                label={pendingPracticeReply ? "Tunggu pembahasan latihan" : recording ? "Finish" : "Send Prompt"}
                 shortcut={recording ? "Enter" : "Enter"}
               >
                 <Button
@@ -289,7 +238,17 @@ export function TutorChatInput({
           </div>
         </div>
 
-        {isFloating && (
+        {practiceLocked && (
+          <p className="mt-2.5 text-center text-xs text-muted-foreground" role="status">
+            Kirim jawaban soal untuk kembali bertanya. Petunjuk tersedia pada kartu latihan.
+          </p>
+        )}
+        {!practiceLocked && pendingPracticeReply && (
+          <p className="mt-2.5 text-center text-xs text-muted-foreground" role="status">
+            Anda bisa menulis pesan berikutnya sambil menunggu pembahasan latihan.
+          </p>
+        )}
+        {isFloating && !practiceLocked && !pendingPracticeReply && (
           <p className="mt-2.5 text-center text-xs text-muted-foreground">
             Tutor AI bisa saja melakukan kesalahan. Cek kembali materimu.
           </p>

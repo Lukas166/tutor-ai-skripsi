@@ -220,6 +220,15 @@ export type CourseWhereInput = {
   sessions?: Prisma.CourseSessionListRelationFilter
   materialChunks?: Prisma.MaterialChunkListRelationFilter
   aiChatSessions?: Prisma.AiChatSessionListRelationFilter
+  domainTopics?: Prisma.DomainTopicListRelationFilter
+  assessments?: Prisma.AssessmentAttemptListRelationFilter
+  indicatorProfiles?: Prisma.StudentIndicatorProfileListRelationFilter
+  learningConfig?: Prisma.XOR<Prisma.CourseLearningConfigNullableScalarRelationFilter, Prisma.CourseLearningConfigWhereInput> | null
+  learningOutcomes?: Prisma.LearningOutcomeListRelationFilter
+  domainIndicators?: Prisma.DomainIndicatorListRelationFilter
+  questionBank?: Prisma.QuestionBankItemListRelationFilter
+  practiceSessions?: Prisma.PracticeSessionListRelationFilter
+  learningProgress?: Prisma.StudentLearningProgressListRelationFilter
 }
 
 export type CourseOrderByWithRelationInput = {
@@ -238,6 +247,15 @@ export type CourseOrderByWithRelationInput = {
   sessions?: Prisma.CourseSessionOrderByRelationAggregateInput
   materialChunks?: Prisma.MaterialChunkOrderByRelationAggregateInput
   aiChatSessions?: Prisma.AiChatSessionOrderByRelationAggregateInput
+  domainTopics?: Prisma.DomainTopicOrderByRelationAggregateInput
+  assessments?: Prisma.AssessmentAttemptOrderByRelationAggregateInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileOrderByRelationAggregateInput
+  learningConfig?: Prisma.CourseLearningConfigOrderByWithRelationInput
+  learningOutcomes?: Prisma.LearningOutcomeOrderByRelationAggregateInput
+  domainIndicators?: Prisma.DomainIndicatorOrderByRelationAggregateInput
+  questionBank?: Prisma.QuestionBankItemOrderByRelationAggregateInput
+  practiceSessions?: Prisma.PracticeSessionOrderByRelationAggregateInput
+  learningProgress?: Prisma.StudentLearningProgressOrderByRelationAggregateInput
 }
 
 export type CourseWhereUniqueInput = Prisma.AtLeast<{
@@ -259,6 +277,15 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.CourseSessionListRelationFilter
   materialChunks?: Prisma.MaterialChunkListRelationFilter
   aiChatSessions?: Prisma.AiChatSessionListRelationFilter
+  domainTopics?: Prisma.DomainTopicListRelationFilter
+  assessments?: Prisma.AssessmentAttemptListRelationFilter
+  indicatorProfiles?: Prisma.StudentIndicatorProfileListRelationFilter
+  learningConfig?: Prisma.XOR<Prisma.CourseLearningConfigNullableScalarRelationFilter, Prisma.CourseLearningConfigWhereInput> | null
+  learningOutcomes?: Prisma.LearningOutcomeListRelationFilter
+  domainIndicators?: Prisma.DomainIndicatorListRelationFilter
+  questionBank?: Prisma.QuestionBankItemListRelationFilter
+  practiceSessions?: Prisma.PracticeSessionListRelationFilter
+  learningProgress?: Prisma.StudentLearningProgressListRelationFilter
 }, "id" | "enrollmentKey">
 
 export type CourseOrderByWithAggregationInput = {
@@ -306,6 +333,15 @@ export type CourseCreateInput = {
   sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateInput = {
@@ -323,6 +359,15 @@ export type CourseUncheckedCreateInput = {
   sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUpdateInput = {
@@ -340,6 +385,15 @@ export type CourseUpdateInput = {
   sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateInput = {
@@ -357,6 +411,15 @@ export type CourseUncheckedUpdateInput = {
   sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateManyInput = {
@@ -557,6 +620,132 @@ export type CourseUpdateOneRequiredWithoutAiChatSessionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutAiChatSessionsInput, Prisma.CourseUpdateWithoutAiChatSessionsInput>, Prisma.CourseUncheckedUpdateWithoutAiChatSessionsInput>
 }
 
+export type CourseCreateNestedOneWithoutLearningOutcomesInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLearningOutcomesInput, Prisma.CourseUncheckedCreateWithoutLearningOutcomesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLearningOutcomesInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutLearningOutcomesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLearningOutcomesInput, Prisma.CourseUncheckedCreateWithoutLearningOutcomesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLearningOutcomesInput
+  upsert?: Prisma.CourseUpsertWithoutLearningOutcomesInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutLearningOutcomesInput, Prisma.CourseUpdateWithoutLearningOutcomesInput>, Prisma.CourseUncheckedUpdateWithoutLearningOutcomesInput>
+}
+
+export type CourseCreateNestedOneWithoutDomainTopicsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutDomainTopicsInput, Prisma.CourseUncheckedCreateWithoutDomainTopicsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutDomainTopicsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutDomainTopicsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutDomainTopicsInput, Prisma.CourseUncheckedCreateWithoutDomainTopicsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutDomainTopicsInput
+  upsert?: Prisma.CourseUpsertWithoutDomainTopicsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutDomainTopicsInput, Prisma.CourseUpdateWithoutDomainTopicsInput>, Prisma.CourseUncheckedUpdateWithoutDomainTopicsInput>
+}
+
+export type CourseCreateNestedOneWithoutDomainIndicatorsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutDomainIndicatorsInput, Prisma.CourseUncheckedCreateWithoutDomainIndicatorsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutDomainIndicatorsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutDomainIndicatorsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutDomainIndicatorsInput, Prisma.CourseUncheckedCreateWithoutDomainIndicatorsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutDomainIndicatorsInput
+  upsert?: Prisma.CourseUpsertWithoutDomainIndicatorsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutDomainIndicatorsInput, Prisma.CourseUpdateWithoutDomainIndicatorsInput>, Prisma.CourseUncheckedUpdateWithoutDomainIndicatorsInput>
+}
+
+export type CourseCreateNestedOneWithoutQuestionBankInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutQuestionBankInput, Prisma.CourseUncheckedCreateWithoutQuestionBankInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuestionBankInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutQuestionBankNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutQuestionBankInput, Prisma.CourseUncheckedCreateWithoutQuestionBankInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuestionBankInput
+  upsert?: Prisma.CourseUpsertWithoutQuestionBankInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutQuestionBankInput, Prisma.CourseUpdateWithoutQuestionBankInput>, Prisma.CourseUncheckedUpdateWithoutQuestionBankInput>
+}
+
+export type CourseCreateNestedOneWithoutAssessmentsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutAssessmentsInput, Prisma.CourseUncheckedCreateWithoutAssessmentsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutAssessmentsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutAssessmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutAssessmentsInput, Prisma.CourseUncheckedCreateWithoutAssessmentsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutAssessmentsInput
+  upsert?: Prisma.CourseUpsertWithoutAssessmentsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutAssessmentsInput, Prisma.CourseUpdateWithoutAssessmentsInput>, Prisma.CourseUncheckedUpdateWithoutAssessmentsInput>
+}
+
+export type CourseCreateNestedOneWithoutLearningConfigInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLearningConfigInput, Prisma.CourseUncheckedCreateWithoutLearningConfigInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLearningConfigInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutLearningConfigNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLearningConfigInput, Prisma.CourseUncheckedCreateWithoutLearningConfigInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLearningConfigInput
+  upsert?: Prisma.CourseUpsertWithoutLearningConfigInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutLearningConfigInput, Prisma.CourseUpdateWithoutLearningConfigInput>, Prisma.CourseUncheckedUpdateWithoutLearningConfigInput>
+}
+
+export type CourseCreateNestedOneWithoutIndicatorProfilesInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutIndicatorProfilesInput, Prisma.CourseUncheckedCreateWithoutIndicatorProfilesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutIndicatorProfilesInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutIndicatorProfilesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutIndicatorProfilesInput, Prisma.CourseUncheckedCreateWithoutIndicatorProfilesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutIndicatorProfilesInput
+  upsert?: Prisma.CourseUpsertWithoutIndicatorProfilesInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutIndicatorProfilesInput, Prisma.CourseUpdateWithoutIndicatorProfilesInput>, Prisma.CourseUncheckedUpdateWithoutIndicatorProfilesInput>
+}
+
+export type CourseCreateNestedOneWithoutPracticeSessionsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPracticeSessionsInput, Prisma.CourseUncheckedCreateWithoutPracticeSessionsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPracticeSessionsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutPracticeSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPracticeSessionsInput, Prisma.CourseUncheckedCreateWithoutPracticeSessionsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPracticeSessionsInput
+  upsert?: Prisma.CourseUpsertWithoutPracticeSessionsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutPracticeSessionsInput, Prisma.CourseUpdateWithoutPracticeSessionsInput>, Prisma.CourseUncheckedUpdateWithoutPracticeSessionsInput>
+}
+
+export type CourseCreateNestedOneWithoutLearningProgressInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLearningProgressInput, Prisma.CourseUncheckedCreateWithoutLearningProgressInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLearningProgressInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutLearningProgressNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLearningProgressInput, Prisma.CourseUncheckedCreateWithoutLearningProgressInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLearningProgressInput
+  upsert?: Prisma.CourseUpsertWithoutLearningProgressInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutLearningProgressInput, Prisma.CourseUpdateWithoutLearningProgressInput>, Prisma.CourseUncheckedUpdateWithoutLearningProgressInput>
+}
+
 export type CourseCreateWithoutCreatorInput = {
   id: string
   title: string
@@ -571,6 +760,15 @@ export type CourseCreateWithoutCreatorInput = {
   sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCreatorInput = {
@@ -587,6 +785,15 @@ export type CourseUncheckedCreateWithoutCreatorInput = {
   sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCreatorInput = {
@@ -644,6 +851,15 @@ export type CourseCreateWithoutInstructorsInput = {
   sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutInstructorsInput = {
@@ -660,6 +876,15 @@ export type CourseUncheckedCreateWithoutInstructorsInput = {
   sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutInstructorsInput = {
@@ -692,6 +917,15 @@ export type CourseUpdateWithoutInstructorsInput = {
   sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutInstructorsInput = {
@@ -708,6 +942,15 @@ export type CourseUncheckedUpdateWithoutInstructorsInput = {
   sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutEnrollmentsInput = {
@@ -724,6 +967,15 @@ export type CourseCreateWithoutEnrollmentsInput = {
   sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutEnrollmentsInput = {
@@ -740,6 +992,15 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutEnrollmentsInput = {
@@ -772,6 +1033,15 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
@@ -788,6 +1058,15 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutSessionsInput = {
@@ -804,6 +1083,15 @@ export type CourseCreateWithoutSessionsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutSessionsInput = {
@@ -820,6 +1108,15 @@ export type CourseUncheckedCreateWithoutSessionsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutSessionsInput = {
@@ -852,6 +1149,15 @@ export type CourseUpdateWithoutSessionsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutSessionsInput = {
@@ -868,6 +1174,15 @@ export type CourseUncheckedUpdateWithoutSessionsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutMaterialChunksInput = {
@@ -884,6 +1199,15 @@ export type CourseCreateWithoutMaterialChunksInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutMaterialChunksInput = {
@@ -900,6 +1224,15 @@ export type CourseUncheckedCreateWithoutMaterialChunksInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutMaterialChunksInput = {
@@ -932,6 +1265,15 @@ export type CourseUpdateWithoutMaterialChunksInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutMaterialChunksInput = {
@@ -948,6 +1290,15 @@ export type CourseUncheckedUpdateWithoutMaterialChunksInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutAiChatSessionsInput = {
@@ -964,6 +1315,15 @@ export type CourseCreateWithoutAiChatSessionsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutAiChatSessionsInput = {
@@ -980,6 +1340,15 @@ export type CourseUncheckedCreateWithoutAiChatSessionsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
   materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutAiChatSessionsInput = {
@@ -1012,6 +1381,15 @@ export type CourseUpdateWithoutAiChatSessionsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutAiChatSessionsInput = {
@@ -1028,6 +1406,1059 @@ export type CourseUncheckedUpdateWithoutAiChatSessionsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutLearningOutcomesInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutLearningOutcomesInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutLearningOutcomesInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLearningOutcomesInput, Prisma.CourseUncheckedCreateWithoutLearningOutcomesInput>
+}
+
+export type CourseUpsertWithoutLearningOutcomesInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutLearningOutcomesInput, Prisma.CourseUncheckedUpdateWithoutLearningOutcomesInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLearningOutcomesInput, Prisma.CourseUncheckedCreateWithoutLearningOutcomesInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutLearningOutcomesInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutLearningOutcomesInput, Prisma.CourseUncheckedUpdateWithoutLearningOutcomesInput>
+}
+
+export type CourseUpdateWithoutLearningOutcomesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutLearningOutcomesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutDomainTopicsInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutDomainTopicsInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutDomainTopicsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutDomainTopicsInput, Prisma.CourseUncheckedCreateWithoutDomainTopicsInput>
+}
+
+export type CourseUpsertWithoutDomainTopicsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutDomainTopicsInput, Prisma.CourseUncheckedUpdateWithoutDomainTopicsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutDomainTopicsInput, Prisma.CourseUncheckedCreateWithoutDomainTopicsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutDomainTopicsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutDomainTopicsInput, Prisma.CourseUncheckedUpdateWithoutDomainTopicsInput>
+}
+
+export type CourseUpdateWithoutDomainTopicsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutDomainTopicsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutDomainIndicatorsInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutDomainIndicatorsInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutDomainIndicatorsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutDomainIndicatorsInput, Prisma.CourseUncheckedCreateWithoutDomainIndicatorsInput>
+}
+
+export type CourseUpsertWithoutDomainIndicatorsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutDomainIndicatorsInput, Prisma.CourseUncheckedUpdateWithoutDomainIndicatorsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutDomainIndicatorsInput, Prisma.CourseUncheckedCreateWithoutDomainIndicatorsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutDomainIndicatorsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutDomainIndicatorsInput, Prisma.CourseUncheckedUpdateWithoutDomainIndicatorsInput>
+}
+
+export type CourseUpdateWithoutDomainIndicatorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutDomainIndicatorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutQuestionBankInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutQuestionBankInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutQuestionBankInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutQuestionBankInput, Prisma.CourseUncheckedCreateWithoutQuestionBankInput>
+}
+
+export type CourseUpsertWithoutQuestionBankInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutQuestionBankInput, Prisma.CourseUncheckedUpdateWithoutQuestionBankInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutQuestionBankInput, Prisma.CourseUncheckedCreateWithoutQuestionBankInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutQuestionBankInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutQuestionBankInput, Prisma.CourseUncheckedUpdateWithoutQuestionBankInput>
+}
+
+export type CourseUpdateWithoutQuestionBankInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutQuestionBankInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutAssessmentsInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutAssessmentsInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutAssessmentsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutAssessmentsInput, Prisma.CourseUncheckedCreateWithoutAssessmentsInput>
+}
+
+export type CourseUpsertWithoutAssessmentsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutAssessmentsInput, Prisma.CourseUncheckedUpdateWithoutAssessmentsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutAssessmentsInput, Prisma.CourseUncheckedCreateWithoutAssessmentsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutAssessmentsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutAssessmentsInput, Prisma.CourseUncheckedUpdateWithoutAssessmentsInput>
+}
+
+export type CourseUpdateWithoutAssessmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutAssessmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutLearningConfigInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutLearningConfigInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutLearningConfigInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLearningConfigInput, Prisma.CourseUncheckedCreateWithoutLearningConfigInput>
+}
+
+export type CourseUpsertWithoutLearningConfigInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutLearningConfigInput, Prisma.CourseUncheckedUpdateWithoutLearningConfigInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLearningConfigInput, Prisma.CourseUncheckedCreateWithoutLearningConfigInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutLearningConfigInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutLearningConfigInput, Prisma.CourseUncheckedUpdateWithoutLearningConfigInput>
+}
+
+export type CourseUpdateWithoutLearningConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutLearningConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutIndicatorProfilesInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutIndicatorProfilesInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutIndicatorProfilesInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutIndicatorProfilesInput, Prisma.CourseUncheckedCreateWithoutIndicatorProfilesInput>
+}
+
+export type CourseUpsertWithoutIndicatorProfilesInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutIndicatorProfilesInput, Prisma.CourseUncheckedUpdateWithoutIndicatorProfilesInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutIndicatorProfilesInput, Prisma.CourseUncheckedCreateWithoutIndicatorProfilesInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutIndicatorProfilesInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutIndicatorProfilesInput, Prisma.CourseUncheckedUpdateWithoutIndicatorProfilesInput>
+}
+
+export type CourseUpdateWithoutIndicatorProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutIndicatorProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutPracticeSessionsInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutPracticeSessionsInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutPracticeSessionsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPracticeSessionsInput, Prisma.CourseUncheckedCreateWithoutPracticeSessionsInput>
+}
+
+export type CourseUpsertWithoutPracticeSessionsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutPracticeSessionsInput, Prisma.CourseUncheckedUpdateWithoutPracticeSessionsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPracticeSessionsInput, Prisma.CourseUncheckedCreateWithoutPracticeSessionsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutPracticeSessionsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutPracticeSessionsInput, Prisma.CourseUncheckedUpdateWithoutPracticeSessionsInput>
+}
+
+export type CourseUpdateWithoutPracticeSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutPracticeSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutLearningProgressInput = {
+  id: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutLearningProgressInput = {
+  id: string
+  createdBy: string
+  title: string
+  description?: string | null
+  coverImage?: string | null
+  enrollmentKey: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  sessions?: Prisma.CourseSessionUncheckedCreateNestedManyWithoutCourseInput
+  materialChunks?: Prisma.MaterialChunkUncheckedCreateNestedManyWithoutCourseInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedCreateNestedManyWithoutCourseInput
+  domainTopics?: Prisma.DomainTopicUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutCourseInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedCreateNestedManyWithoutCourseInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedCreateNestedOneWithoutCourseInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedCreateNestedManyWithoutCourseInput
+  questionBank?: Prisma.QuestionBankItemUncheckedCreateNestedManyWithoutCourseInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutLearningProgressInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLearningProgressInput, Prisma.CourseUncheckedCreateWithoutLearningProgressInput>
+}
+
+export type CourseUpsertWithoutLearningProgressInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutLearningProgressInput, Prisma.CourseUncheckedUpdateWithoutLearningProgressInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLearningProgressInput, Prisma.CourseUncheckedCreateWithoutLearningProgressInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutLearningProgressInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutLearningProgressInput, Prisma.CourseUncheckedUpdateWithoutLearningProgressInput>
+}
+
+export type CourseUpdateWithoutLearningProgressInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutLearningProgressInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollmentKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
+  materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
+  aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateManyCreatorInput = {
@@ -1055,6 +2486,15 @@ export type CourseUpdateWithoutCreatorInput = {
   sessions?: Prisma.CourseSessionUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCreatorInput = {
@@ -1071,6 +2511,15 @@ export type CourseUncheckedUpdateWithoutCreatorInput = {
   sessions?: Prisma.CourseSessionUncheckedUpdateManyWithoutCourseNestedInput
   materialChunks?: Prisma.MaterialChunkUncheckedUpdateManyWithoutCourseNestedInput
   aiChatSessions?: Prisma.AiChatSessionUncheckedUpdateManyWithoutCourseNestedInput
+  domainTopics?: Prisma.DomainTopicUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutCourseNestedInput
+  indicatorProfiles?: Prisma.StudentIndicatorProfileUncheckedUpdateManyWithoutCourseNestedInput
+  learningConfig?: Prisma.CourseLearningConfigUncheckedUpdateOneWithoutCourseNestedInput
+  learningOutcomes?: Prisma.LearningOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  domainIndicators?: Prisma.DomainIndicatorUncheckedUpdateManyWithoutCourseNestedInput
+  questionBank?: Prisma.QuestionBankItemUncheckedUpdateManyWithoutCourseNestedInput
+  practiceSessions?: Prisma.PracticeSessionUncheckedUpdateManyWithoutCourseNestedInput
+  learningProgress?: Prisma.StudentLearningProgressUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateManyWithoutCreatorInput = {
@@ -1095,6 +2544,14 @@ export type CourseCountOutputType = {
   sessions: number
   materialChunks: number
   aiChatSessions: number
+  domainTopics: number
+  assessments: number
+  indicatorProfiles: number
+  learningOutcomes: number
+  domainIndicators: number
+  questionBank: number
+  practiceSessions: number
+  learningProgress: number
 }
 
 export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1103,6 +2560,14 @@ export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   sessions?: boolean | CourseCountOutputTypeCountSessionsArgs
   materialChunks?: boolean | CourseCountOutputTypeCountMaterialChunksArgs
   aiChatSessions?: boolean | CourseCountOutputTypeCountAiChatSessionsArgs
+  domainTopics?: boolean | CourseCountOutputTypeCountDomainTopicsArgs
+  assessments?: boolean | CourseCountOutputTypeCountAssessmentsArgs
+  indicatorProfiles?: boolean | CourseCountOutputTypeCountIndicatorProfilesArgs
+  learningOutcomes?: boolean | CourseCountOutputTypeCountLearningOutcomesArgs
+  domainIndicators?: boolean | CourseCountOutputTypeCountDomainIndicatorsArgs
+  questionBank?: boolean | CourseCountOutputTypeCountQuestionBankArgs
+  practiceSessions?: boolean | CourseCountOutputTypeCountPracticeSessionsArgs
+  learningProgress?: boolean | CourseCountOutputTypeCountLearningProgressArgs
 }
 
 /**
@@ -1150,6 +2615,62 @@ export type CourseCountOutputTypeCountAiChatSessionsArgs<ExtArgs extends runtime
   where?: Prisma.AiChatSessionWhereInput
 }
 
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountDomainTopicsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DomainTopicWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountAssessmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssessmentAttemptWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountIndicatorProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StudentIndicatorProfileWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountLearningOutcomesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LearningOutcomeWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountDomainIndicatorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DomainIndicatorWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountQuestionBankArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuestionBankItemWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountPracticeSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PracticeSessionWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountLearningProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StudentLearningProgressWhereInput
+}
+
 
 export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1167,6 +2688,15 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   sessions?: boolean | Prisma.Course$sessionsArgs<ExtArgs>
   materialChunks?: boolean | Prisma.Course$materialChunksArgs<ExtArgs>
   aiChatSessions?: boolean | Prisma.Course$aiChatSessionsArgs<ExtArgs>
+  domainTopics?: boolean | Prisma.Course$domainTopicsArgs<ExtArgs>
+  assessments?: boolean | Prisma.Course$assessmentsArgs<ExtArgs>
+  indicatorProfiles?: boolean | Prisma.Course$indicatorProfilesArgs<ExtArgs>
+  learningConfig?: boolean | Prisma.Course$learningConfigArgs<ExtArgs>
+  learningOutcomes?: boolean | Prisma.Course$learningOutcomesArgs<ExtArgs>
+  domainIndicators?: boolean | Prisma.Course$domainIndicatorsArgs<ExtArgs>
+  questionBank?: boolean | Prisma.Course$questionBankArgs<ExtArgs>
+  practiceSessions?: boolean | Prisma.Course$practiceSessionsArgs<ExtArgs>
+  learningProgress?: boolean | Prisma.Course$learningProgressArgs<ExtArgs>
   _count?: boolean | Prisma.CourseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["course"]>
 
@@ -1216,6 +2746,15 @@ export type CourseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sessions?: boolean | Prisma.Course$sessionsArgs<ExtArgs>
   materialChunks?: boolean | Prisma.Course$materialChunksArgs<ExtArgs>
   aiChatSessions?: boolean | Prisma.Course$aiChatSessionsArgs<ExtArgs>
+  domainTopics?: boolean | Prisma.Course$domainTopicsArgs<ExtArgs>
+  assessments?: boolean | Prisma.Course$assessmentsArgs<ExtArgs>
+  indicatorProfiles?: boolean | Prisma.Course$indicatorProfilesArgs<ExtArgs>
+  learningConfig?: boolean | Prisma.Course$learningConfigArgs<ExtArgs>
+  learningOutcomes?: boolean | Prisma.Course$learningOutcomesArgs<ExtArgs>
+  domainIndicators?: boolean | Prisma.Course$domainIndicatorsArgs<ExtArgs>
+  questionBank?: boolean | Prisma.Course$questionBankArgs<ExtArgs>
+  practiceSessions?: boolean | Prisma.Course$practiceSessionsArgs<ExtArgs>
+  learningProgress?: boolean | Prisma.Course$learningProgressArgs<ExtArgs>
   _count?: boolean | Prisma.CourseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CourseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1234,6 +2773,15 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     sessions: Prisma.$CourseSessionPayload<ExtArgs>[]
     materialChunks: Prisma.$MaterialChunkPayload<ExtArgs>[]
     aiChatSessions: Prisma.$AiChatSessionPayload<ExtArgs>[]
+    domainTopics: Prisma.$DomainTopicPayload<ExtArgs>[]
+    assessments: Prisma.$AssessmentAttemptPayload<ExtArgs>[]
+    indicatorProfiles: Prisma.$StudentIndicatorProfilePayload<ExtArgs>[]
+    learningConfig: Prisma.$CourseLearningConfigPayload<ExtArgs> | null
+    learningOutcomes: Prisma.$LearningOutcomePayload<ExtArgs>[]
+    domainIndicators: Prisma.$DomainIndicatorPayload<ExtArgs>[]
+    questionBank: Prisma.$QuestionBankItemPayload<ExtArgs>[]
+    practiceSessions: Prisma.$PracticeSessionPayload<ExtArgs>[]
+    learningProgress: Prisma.$StudentLearningProgressPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1645,6 +3193,15 @@ export interface Prisma__CourseClient<T, Null = never, ExtArgs extends runtime.T
   sessions<T extends Prisma.Course$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   materialChunks<T extends Prisma.Course$materialChunksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$materialChunksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MaterialChunkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiChatSessions<T extends Prisma.Course$aiChatSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$aiChatSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiChatSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  domainTopics<T extends Prisma.Course$domainTopicsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$domainTopicsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DomainTopicPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assessments<T extends Prisma.Course$assessmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$assessmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  indicatorProfiles<T extends Prisma.Course$indicatorProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$indicatorProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentIndicatorProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  learningConfig<T extends Prisma.Course$learningConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$learningConfigArgs<ExtArgs>>): Prisma.Prisma__CourseLearningConfigClient<runtime.Types.Result.GetResult<Prisma.$CourseLearningConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  learningOutcomes<T extends Prisma.Course$learningOutcomesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$learningOutcomesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearningOutcomePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  domainIndicators<T extends Prisma.Course$domainIndicatorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$domainIndicatorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DomainIndicatorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  questionBank<T extends Prisma.Course$questionBankArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$questionBankArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionBankItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  practiceSessions<T extends Prisma.Course$practiceSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$practiceSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PracticeSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  learningProgress<T extends Prisma.Course$learningProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$learningProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentLearningProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2201,6 +3758,217 @@ export type Course$aiChatSessionsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.AiChatSessionScalarFieldEnum | Prisma.AiChatSessionScalarFieldEnum[]
+}
+
+/**
+ * Course.domainTopics
+ */
+export type Course$domainTopicsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DomainTopic
+   */
+  select?: Prisma.DomainTopicSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DomainTopic
+   */
+  omit?: Prisma.DomainTopicOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DomainTopicInclude<ExtArgs> | null
+  where?: Prisma.DomainTopicWhereInput
+  orderBy?: Prisma.DomainTopicOrderByWithRelationInput | Prisma.DomainTopicOrderByWithRelationInput[]
+  cursor?: Prisma.DomainTopicWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DomainTopicScalarFieldEnum | Prisma.DomainTopicScalarFieldEnum[]
+}
+
+/**
+ * Course.assessments
+ */
+export type Course$assessmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssessmentAttempt
+   */
+  select?: Prisma.AssessmentAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssessmentAttempt
+   */
+  omit?: Prisma.AssessmentAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssessmentAttemptInclude<ExtArgs> | null
+  where?: Prisma.AssessmentAttemptWhereInput
+  orderBy?: Prisma.AssessmentAttemptOrderByWithRelationInput | Prisma.AssessmentAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.AssessmentAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssessmentAttemptScalarFieldEnum | Prisma.AssessmentAttemptScalarFieldEnum[]
+}
+
+/**
+ * Course.indicatorProfiles
+ */
+export type Course$indicatorProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudentIndicatorProfile
+   */
+  select?: Prisma.StudentIndicatorProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudentIndicatorProfile
+   */
+  omit?: Prisma.StudentIndicatorProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentIndicatorProfileInclude<ExtArgs> | null
+  where?: Prisma.StudentIndicatorProfileWhereInput
+  orderBy?: Prisma.StudentIndicatorProfileOrderByWithRelationInput | Prisma.StudentIndicatorProfileOrderByWithRelationInput[]
+  cursor?: Prisma.StudentIndicatorProfileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StudentIndicatorProfileScalarFieldEnum | Prisma.StudentIndicatorProfileScalarFieldEnum[]
+}
+
+/**
+ * Course.learningConfig
+ */
+export type Course$learningConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseLearningConfig
+   */
+  select?: Prisma.CourseLearningConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseLearningConfig
+   */
+  omit?: Prisma.CourseLearningConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseLearningConfigInclude<ExtArgs> | null
+  where?: Prisma.CourseLearningConfigWhereInput
+}
+
+/**
+ * Course.learningOutcomes
+ */
+export type Course$learningOutcomesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LearningOutcome
+   */
+  select?: Prisma.LearningOutcomeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LearningOutcome
+   */
+  omit?: Prisma.LearningOutcomeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LearningOutcomeInclude<ExtArgs> | null
+  where?: Prisma.LearningOutcomeWhereInput
+  orderBy?: Prisma.LearningOutcomeOrderByWithRelationInput | Prisma.LearningOutcomeOrderByWithRelationInput[]
+  cursor?: Prisma.LearningOutcomeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LearningOutcomeScalarFieldEnum | Prisma.LearningOutcomeScalarFieldEnum[]
+}
+
+/**
+ * Course.domainIndicators
+ */
+export type Course$domainIndicatorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DomainIndicator
+   */
+  select?: Prisma.DomainIndicatorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DomainIndicator
+   */
+  omit?: Prisma.DomainIndicatorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DomainIndicatorInclude<ExtArgs> | null
+  where?: Prisma.DomainIndicatorWhereInput
+  orderBy?: Prisma.DomainIndicatorOrderByWithRelationInput | Prisma.DomainIndicatorOrderByWithRelationInput[]
+  cursor?: Prisma.DomainIndicatorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DomainIndicatorScalarFieldEnum | Prisma.DomainIndicatorScalarFieldEnum[]
+}
+
+/**
+ * Course.questionBank
+ */
+export type Course$questionBankArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuestionBankItem
+   */
+  select?: Prisma.QuestionBankItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuestionBankItem
+   */
+  omit?: Prisma.QuestionBankItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuestionBankItemInclude<ExtArgs> | null
+  where?: Prisma.QuestionBankItemWhereInput
+  orderBy?: Prisma.QuestionBankItemOrderByWithRelationInput | Prisma.QuestionBankItemOrderByWithRelationInput[]
+  cursor?: Prisma.QuestionBankItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuestionBankItemScalarFieldEnum | Prisma.QuestionBankItemScalarFieldEnum[]
+}
+
+/**
+ * Course.practiceSessions
+ */
+export type Course$practiceSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PracticeSession
+   */
+  select?: Prisma.PracticeSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PracticeSession
+   */
+  omit?: Prisma.PracticeSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PracticeSessionInclude<ExtArgs> | null
+  where?: Prisma.PracticeSessionWhereInput
+  orderBy?: Prisma.PracticeSessionOrderByWithRelationInput | Prisma.PracticeSessionOrderByWithRelationInput[]
+  cursor?: Prisma.PracticeSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PracticeSessionScalarFieldEnum | Prisma.PracticeSessionScalarFieldEnum[]
+}
+
+/**
+ * Course.learningProgress
+ */
+export type Course$learningProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudentLearningProgress
+   */
+  select?: Prisma.StudentLearningProgressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudentLearningProgress
+   */
+  omit?: Prisma.StudentLearningProgressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentLearningProgressInclude<ExtArgs> | null
+  where?: Prisma.StudentLearningProgressWhereInput
+  orderBy?: Prisma.StudentLearningProgressOrderByWithRelationInput | Prisma.StudentLearningProgressOrderByWithRelationInput[]
+  cursor?: Prisma.StudentLearningProgressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StudentLearningProgressScalarFieldEnum | Prisma.StudentLearningProgressScalarFieldEnum[]
 }
 
 /**

@@ -6,7 +6,6 @@ import type {
   TutorChatSession,
   TutorOverview,
 } from "../tutor-chat-types";
-import type { TutorPanelMode } from "../tutor-chat-input";
 
 type UseTutorChatProps = {
   courseId: string;
@@ -15,7 +14,6 @@ type UseTutorChatProps = {
   onSessionChange?: (sessionId: string) => void;
   input: string;
   setInput: (value: string) => void;
-  panelMode: TutorPanelMode;
 };
 
 export function useTutorChat({
@@ -25,7 +23,6 @@ export function useTutorChat({
   onSessionChange,
   input,
   setInput,
-  panelMode,
 }: UseTutorChatProps) {
   const [overview, setOverview] = useState<TutorOverview | null>(null);
   const [chatSessions, setChatSessions] = useState<TutorChatSessionSummary[]>([]);
@@ -38,6 +35,7 @@ export function useTutorChat({
   const loadingSessionRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const loadSessionRequestIdRef = useRef(0);
+  const refreshInFlightRef = useRef(false);
 
   useEffect(() => {
     activeSessionIdRef.current = activeSession?.id ?? null;
@@ -48,6 +46,7 @@ export function useTutorChat({
   const [loadingSession, setLoadingSession] = useState(false);
   const [creatingChat] = useState(false);
   const [sending, setSending] = useState(false);
+  const [progressLabel, setProgressLabel] = useState("Sedang menyiapkan permintaan");
   const [savingContext, setSavingContext] = useState(false);
 
   const sendingRef = useRef(false);
@@ -90,32 +89,42 @@ export function useTutorChat({
     creatingChat || sending || activeSession === null || activeSession.messages.length === 0;
 
   const loadSession = useCallback(
-    async (sessionId: string) => {
+    async (sessionId: string, refresh = false) => {
       if (sendingRef.current) {
         toast("Harap tunggu Tutor AI membalas sebelum pindah chat");
         return;
       }
 
-      if (activeSessionIdRef.current === sessionId && !loadingSessionRef.current) return;
+      // Poll berikutnya menunggu permintaan sebelumnya selesai. Jika setiap
+      // respons lebih lambat dari interval, requestId baru tidak boleh terus
+      // membuang hasil respons yang sudah berisi balasan Tutor AI.
+      if (refresh && refreshInFlightRef.current) return;
+      if (refresh) refreshInFlightRef.current = true;
+
+      if (activeSessionIdRef.current === sessionId && !loadingSessionRef.current && !refresh) return;
 
       const requestId = loadSessionRequestIdRef.current + 1;
       loadSessionRequestIdRef.current = requestId;
       const previousSession = activeSessionRef.current;
       const sessionSummary = chatSessionsRef.current.find((session) => session.id === sessionId);
 
-      onSessionChange?.(sessionId);
-      setActiveSession({
-        id: sessionId,
-        courseId,
-        selectedMaterialIds: readyMaterialsRef.current.map((material) => material.id),
-        startedAt: sessionSummary?.startedAt ?? new Date().toISOString(),
-        lastActiveAt: sessionSummary?.lastActiveAt ?? new Date().toISOString(),
-        messages: [],
-      });
-      setLoadingSession(true);
+      if (!refresh) {
+        onSessionChange?.(sessionId);
+        setActiveSession({
+          id: sessionId,
+          courseId,
+          selectedMaterialIds: readyMaterialsRef.current.map((material) => material.id),
+          startedAt: sessionSummary?.startedAt ?? new Date().toISOString(),
+          lastActiveAt: sessionSummary?.lastActiveAt ?? new Date().toISOString(),
+          messages: [],
+        });
+        setLoadingSession(true);
+      }
 
       try {
-        const response = await fetch(`/api/courses/${courseId}/tutor/sessions/${sessionId}`);
+        const response = await fetch(`/api/courses/${courseId}/tutor/sessions/${sessionId}`, {
+          cache: "no-store",
+        });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error ?? "Gagal memuat chat");
         if (loadSessionRequestIdRef.current === requestId) {
@@ -125,6 +134,7 @@ export function useTutorChat({
         if (loadSessionRequestIdRef.current === requestId) {
           setActiveSession(previousSession ?? null);
           toast.error(err instanceof Error ? err.message : "Gagal memuat chat");
+          if (refresh) return;
           if (previousSession) {
             onSessionChange?.(previousSession.id);
           } else {
@@ -132,16 +142,17 @@ export function useTutorChat({
           }
         }
       } finally {
+        if (refresh) refreshInFlightRef.current = false;
         if (loadSessionRequestIdRef.current === requestId) {
-          setLoadingSession(false);
+          if (!refresh) setLoadingSession(false);
         }
       }
     },
     [courseId, onNewChat, onSessionChange]
   );
 
-  const loadOverview = useCallback(async () => {
-    setLoadingOverview(true);
+  const loadOverview = useCallback(async (silent = false) => {
+    if (!silent) setLoadingOverview(true);
     try {
       const response = await fetch(`/api/courses/${courseId}/tutor`);
       const data = await response.json();
@@ -152,14 +163,20 @@ export function useTutorChat({
       setOverview(data);
       setChatSessions(data.chatSessions);
 
-      if (initialSessionId && activeSessionIdRef.current !== initialSessionId) {
-        void loadSession(initialSessionId);
+      const sessionToOpen = initialSessionId || data.welcomeSessionId;
+      if (!data.pretestRequired && sessionToOpen && !activeSessionIdRef.current) {
+        void loadSession(sessionToOpen);
+      } else if (silent && data.welcomeSessionId === activeSessionIdRef.current) {
+        // Ganti pesan pending dengan jawaban LLM tanpa mengosongkan area chat.
+        void loadSession(data.welcomeSessionId, true);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gagal memuat Tutor AI");
-      setOverview(null);
+      if (!silent) {
+        toast.error(err instanceof Error ? err.message : "Gagal memuat Tutor AI");
+        setOverview(null);
+      }
     } finally {
-      setLoadingOverview(false);
+      if (!silent) setLoadingOverview(false);
     }
   }, [courseId, initialSessionId, loadSession]);
 
@@ -309,6 +326,10 @@ export function useTutorChat({
   }
 
   async function handleSend() {
+    if (overview?.pretestRequired) {
+      toast("Kerjakan pre-test melalui tombol di atas sebelum memulai pembelajaran.");
+      return;
+    }
     const question = input.trim();
     if (!question || sending) return;
     if (loadingSessionRef.current) {
@@ -323,6 +344,7 @@ export function useTutorChat({
     }
 
     setInput("");
+    setProgressLabel("Sedang menyiapkan permintaan");
     setSending(true);
 
     const abortController = new AbortController();
@@ -365,25 +387,31 @@ export function useTutorChat({
       try {
         const response = await fetch(`/api/courses/${courseId}/tutor/sessions`, {
           method: "POST",
+          signal: abortController.signal,
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error ?? "Gagal membuat sesi baru");
         
         realSessionId = data.id;
+        setActiveSession((current) => current?.id === session.id
+          ? { ...current, id: realSessionId } : current);
         onSessionChange?.(realSessionId);
         
-        if (session.selectedMaterialIds.length > 0) {
-          await fetch(`/api/courses/${courseId}/tutor/sessions/${realSessionId}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ selectedMaterialIds: session.selectedMaterialIds }),
-          });
+        const contextResponse = await fetch(`/api/courses/${courseId}/tutor/sessions/${realSessionId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ selectedMaterialIds: session.selectedMaterialIds }),
+          signal: abortController.signal,
+        });
+        if (!contextResponse.ok) {
+          const contextError = await contextResponse.json().catch(() => ({}));
+          throw new Error(contextError.error ?? "Gagal menyimpan konteks materi chat baru");
         }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Gagal membuat sesi baru");
         setInput(question);
         setSending(false);
-        setActiveSession(session);
+        setActiveSession({ ...session, id: realSessionId });
         return;
       }
     }
@@ -394,7 +422,7 @@ export function useTutorChat({
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: question, responseMode: panelMode }),
+          body: JSON.stringify({ content: question }),
           signal: abortController.signal,
         }
       );
@@ -412,6 +440,9 @@ export function useTutorChat({
       let accumulatedText = "";
       let ragSources: unknown = null;
       let responseTimeMs: number | null = null;
+      let savedAiMessageId: string | null = null;
+      let savedUserMessageId: string | null = null;
+      let posttest: TutorChatSession["posttest"];
       let streamDone = false;
       let eventType = "";
 
@@ -422,12 +453,12 @@ export function useTutorChat({
           const sessionId = isNewSession ? realSessionId : prev.id;
           const messages = prev.messages.map((msg) => {
             if (msg.id === pendingMessage.id) {
-              return { ...msg, id: `user-${Date.now()}` };
+              return { ...msg, id: savedUserMessageId ?? `user-${Date.now()}` };
             }
             if (msg.id === streamingAiMessage.id) {
               return {
                 ...msg,
-                id: `ai-${Date.now()}`,
+                id: savedAiMessageId ?? `ai-${Date.now()}`,
                 content: accumulatedText,
                 ragSources,
                 responseTimeMs,
@@ -435,7 +466,7 @@ export function useTutorChat({
             }
             return msg;
           });
-          return { ...prev, id: sessionId, messages };
+          return { ...prev, id: sessionId, messages, posttest: posttest ?? prev.posttest };
         });
         setChatSessions((sessions) => {
           const sid = isNewSession ? realSessionId : session.id;
@@ -456,8 +487,12 @@ export function useTutorChat({
       const handleStreamEvent = (type: string, rawData: string) => {
         let data: {
           text?: string;
+          label?: string;
           ragSources?: unknown;
           responseTimeMs?: number | null;
+          aiMessageId?: string;
+          userMessageId?: string;
+          posttest?: TutorChatSession["posttest"];
           error?: string;
         };
 
@@ -465,6 +500,11 @@ export function useTutorChat({
           data = JSON.parse(rawData);
         } catch {
           throw new Error("Respons Tutor AI tidak valid");
+        }
+
+        if (type === "progress" && data.label) {
+          setProgressLabel(data.label);
+          return;
         }
 
         if (type === "text") {
@@ -487,6 +527,9 @@ export function useTutorChat({
         if (type === "metadata") {
           ragSources = data.ragSources;
           responseTimeMs = data.responseTimeMs ?? null;
+          savedAiMessageId = data.aiMessageId ?? null;
+          savedUserMessageId = data.userMessageId ?? null;
+          posttest = data.posttest;
           return;
         }
 
@@ -560,6 +603,7 @@ export function useTutorChat({
     loadingSession,
     creatingChat,
     sending,
+    progressLabel,
     savingContext,
     
     renamingSessionId,

@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { TutorFloatingButton } from "@/components/tutor/tutor-floating-button";
+import { CourseAssessmentCard } from "@/components/assessment/course-assessment-card";
 import { MahasiswaSessionCard } from "./session-card";
 import type { MahasiswaCourseDetail, SessionItem } from "./types";
 import { formatDate } from "./types";
@@ -27,6 +28,7 @@ export default function MahasiswaCourseDetailPage() {
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingSessions, setLoadingSessions] = useState(true);
+  const [tutorAllowed, setTutorAllowed] = useState(false);
 
   const fetchCourse = useCallback(() => {
     setLoading(true);
@@ -62,6 +64,14 @@ export default function MahasiswaCourseDetailPage() {
 
     return () => window.clearTimeout(timeoutId);
   }, [fetchCourse, fetchSessions]);
+
+  useEffect(() => {
+    if (loadingSessions || !window.location.hash.startsWith("#session-")) return;
+    const sessionId = window.location.hash.slice("#session-".length);
+    if (!sessions.some((session) => session.id === sessionId)) {
+      document.getElementById("materi")?.scrollIntoView({ block: "start" });
+    }
+  }, [loadingSessions, sessions]);
 
   if (loading) {
     return (
@@ -192,7 +202,9 @@ export default function MahasiswaCourseDetailPage() {
         )}
       </div>
 
-      <div className="flex flex-col gap-5">
+      <CourseAssessmentCard courseId={courseId} onTutorAccessChange={setTutorAllowed} />
+
+      <div id="materi" className="flex flex-col gap-5">
         <div>
           <h2 className="text-xl font-bold tracking-tight">Sesi Perkuliahan</h2>
           <p className="text-sm text-muted-foreground">
@@ -225,7 +237,7 @@ export default function MahasiswaCourseDetailPage() {
         )}
       </div>
 
-      <TutorFloatingButton href={`/courses/${courseId}/tutor`} />
+      {tutorAllowed && <TutorFloatingButton href={`/courses/${courseId}/tutor`} />}
     </div>
   );
 }

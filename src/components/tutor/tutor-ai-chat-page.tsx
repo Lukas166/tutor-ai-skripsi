@@ -4,10 +4,10 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   Loader2,
+  ListChecks,
   MessageCircle,
   Search,
   Settings2,
-  UserPen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,20 +37,15 @@ import { cn } from "@/lib/utils";
 
 import { TutorChatSidebar, SidebarToggleIcon } from "./tutor-chat-sidebar";
 import { TutorChatMessages } from "./tutor-chat-messages";
-import { TutorChatInput, type TutorPanelMode } from "./tutor-chat-input";
+import { TutorChatInput } from "./tutor-chat-input";
 import { TutorChatContextDialog } from "./tutor-chat-context-dialog";
-import { TutorAvatarPanel } from "./tutor-avatar-panel";
-import { TutorAvatarCustomizationDialog } from "./tutor-avatar-customization-dialog";
-import {
-  DEFAULT_TUTOR_AVATAR_CUSTOMIZATION,
-  TUTOR_AVATAR_CUSTOMIZATION_STORAGE_KEY,
-  isTutorAvatarCustomization,
-  type TutorAvatarCustomization,
-} from "./tutor-avatar-customization";
+import { TutorLearningProgressDialog } from "./tutor-learning-progress-dialog";
+import { TutorPosttestShortcut } from "./tutor-posttest-shortcut";
 
 import type { TutorAiChatPageProps } from "./tutor-chat-types";
 import { useTutorChat } from "./hooks/use-tutor-chat";
 import { useTutorSpeech } from "./hooks/use-tutor-speech";
+import Link from "next/link";
 
 const CHAT_INPUT_MIN_HEIGHT = 44;
 const CHAT_LANDING_MESSAGES = [
@@ -117,16 +112,14 @@ export function TutorAiChatPage({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [input, setInput] = useState("");
-  const [avatarCustomization, setAvatarCustomization] =
-    useState<TutorAvatarCustomization>(DEFAULT_TUTOR_AVATAR_CUSTOMIZATION);
-  const [avatarCustomizationHydrated, setAvatarCustomizationHydrated] =
-    useState(false);
-  const [avatarCustomizationOpen, setAvatarCustomizationOpen] = useState(false);
+  const [learningProgressOpen, setLearningProgressOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [practiceLocks, setPracticeLocks] = useState<{
+    sessionId: string | undefined; ids: Record<string, boolean>;
+  }>({ sessionId: undefined, ids: {} });
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [panelMode, setPanelMode] = useState<TutorPanelMode>("chat");
   const [landingMessageIndex] = useState(() =>
     Math.floor(Math.random() * CHAT_LANDING_MESSAGES.length)
   );
@@ -157,6 +150,7 @@ export function TutorAiChatPage({
     loadingSession,
     creatingChat,
     sending,
+    progressLabel,
     savingContext,
     
     renamingSessionId,
@@ -189,7 +183,6 @@ export function TutorAiChatPage({
     onSessionChange: handleSessionRouteChange,
     input,
     setInput,
-    panelMode,
   });
 
   const {
@@ -207,47 +200,106 @@ export function TutorAiChatPage({
     [landingMessageIndex, userFirstName]
   );
   const isChatLanding =
-    panelMode === "chat" &&
     !loadingOverview &&
     !loadingSession &&
     !sending &&
+    !overview?.welcomePending &&
     (!activeSession || activeSession.messages.length === 0);
   const activeSessionId = activeSession?.id;
+  const currentSessionIdRef = useRef(activeSessionId);
+  useEffect(() => { currentSessionIdRef.current = activeSessionId; }, [activeSessionId]);
+  const [localPracticeReply, setLocalPracticeReply] = useState<{
+    sessionId: string; previousReplyId: string | null;
+  } | null>(null);
+  const [progressRevision, setProgressRevision] = useState(0);
+  const practiceReplyScrollRef = useRef<{
+    sessionId: string;
+    previousReplyId: string | null;
+  } | null>(null);
+  const latestPracticeReply = activeSession?.messages.filter((message) =>
+    message.senderType === "ai" && typeof (message.ragSources as {
+      practiceEventId?: unknown;
+    } | null)?.practiceEventId === "string"
+  ).at(-1);
+  const latestPracticeReplyId = latestPracticeReply?.id;
+  const latestPracticeReplyContent = latestPracticeReply?.content;
+  const latestCompletedAiMessageId = activeSession?.messages.filter((message) =>
+    message.senderType === "ai" && message.content.trim() && !message.id.startsWith("streaming-")
+  ).at(-1)?.id;
+  const practiceInputLocked = practiceLocks.sessionId === activeSessionId
+    && Object.values(practiceLocks.ids).some(Boolean);
+  const handlePracticeLockChange = useCallback((practiceId: string, locked: boolean) => {
+    setPracticeLocks((current) => {
+      const ids = current.sessionId === activeSessionId ? current.ids : {};
+      if (current.sessionId === activeSessionId && ids[practiceId] === locked) return current;
+      return { sessionId: activeSessionId, ids: { ...ids, [practiceId]: locked } };
+    });
+  }, [activeSessionId]);
+  const practiceReplyPending = !!localPracticeReply && localPracticeReply.sessionId === activeSessionId
+    || (activeSession?.messages.some((message) => {
+    const metadata = message.ragSources;
+    return !message.content && !!metadata && typeof metadata === "object"
+      && typeof (metadata as { practiceEventId?: unknown }).practiceEventId === "string";
+  }) ?? false);
+
+  const refreshAfterPractice = useCallback(async () => {
+    if (activeSessionId && currentSessionIdRef.current === activeSessionId
+      && !activeSessionId.startsWith("new-")) {
+      practiceReplyScrollRef.current = {
+        sessionId: activeSessionId,
+        previousReplyId: latestPracticeReplyId ?? null,
+      };
+      setLocalPracticeReply({ sessionId: activeSessionId, previousReplyId: latestPracticeReplyId ?? null });
+      setProgressRevision((value) => value + 1);
+      await loadSession(activeSessionId, true);
+    }
+  }, [activeSessionId, latestPracticeReplyId, loadSession]);
+
+  useEffect(() => {
+    const target = practiceReplyScrollRef.current;
+    if (!target) return;
+    if (target.sessionId !== activeSessionId) {
+      practiceReplyScrollRef.current = null;
+      return;
+    }
+    if (!latestPracticeReplyId || latestPracticeReplyId === target.previousReplyId) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`msg-${latestPracticeReplyId}`)?.scrollIntoView({
+        behavior: "smooth", block: "start",
+      });
+      if (latestPracticeReplyContent?.trim()) {
+        practiceReplyScrollRef.current = null;
+        setLocalPracticeReply(null);
+        setProgressRevision((value) => value + 1);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeSessionId, latestPracticeReplyId, latestPracticeReplyContent]);
+
+  useEffect(() => {
+    if (!localPracticeReply || localPracticeReply.sessionId !== activeSessionId
+      || latestPracticeReplyId !== localPracticeReply.previousReplyId) return;
+    const frame = requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth", block: "end",
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [activeSessionId, localPracticeReply, latestPracticeReplyId]);
 
   useEffect(() => {
     void loadOverview();
   }, [loadOverview]);
 
   useEffect(() => {
-    try {
-      const storedCustomization = window.localStorage.getItem(
-        TUTOR_AVATAR_CUSTOMIZATION_STORAGE_KEY
-      );
-      if (storedCustomization) {
-        const parsedCustomization: unknown = JSON.parse(storedCustomization);
-        if (isTutorAvatarCustomization(parsedCustomization)) {
-          setAvatarCustomization(parsedCustomization);
-        }
-      }
-    } catch {
-      // Keep the default customization if browser storage is unavailable.
-    } finally {
-      setAvatarCustomizationHydrated(true);
-    }
-  }, []);
+    if (!overview?.welcomePending) return;
+    const timer = window.setInterval(() => void loadOverview(true), 2500);
+    return () => window.clearInterval(timer);
+  }, [overview?.welcomePending, loadOverview]);
 
   useEffect(() => {
-    if (!avatarCustomizationHydrated) return;
-
-    try {
-      window.localStorage.setItem(
-        TUTOR_AVATAR_CUSTOMIZATION_STORAGE_KEY,
-        JSON.stringify(avatarCustomization)
-      );
-    } catch {
-      // Customization still works for the current session without persistence.
-    }
-  }, [avatarCustomization, avatarCustomizationHydrated]);
+    if (!practiceReplyPending || !activeSessionId) return;
+    const timer = window.setInterval(() => void loadSession(activeSessionId, true), 2500);
+    return () => window.clearInterval(timer);
+  }, [practiceReplyPending, activeSessionId, loadSession]);
 
   // Search-filtered sessions
   const filteredSessions = useMemo(() => {
@@ -289,6 +341,7 @@ export function TutorAiChatPage({
   }, [activeSessionId, loadingSession, scrollToMessages]);
 
   const handleSendWithScroll = async () => {
+    if (practiceInputLocked || practiceReplyPending) return;
     // First, let handleSend execute to add the new message to the state and set sending=true
     await handleSend();
     
@@ -326,7 +379,6 @@ export function TutorAiChatPage({
     }
   }, [input]);
 
-
   // ==================== ERROR STATE ====================
   if (!loadingOverview && !overview) {
     return (
@@ -340,6 +392,23 @@ export function TutorAiChatPage({
     );
   }
 
+  if (overview?.pretestRequired) {
+    return (
+      <main className="flex min-h-svh items-center justify-center bg-background px-6 py-12">
+        <div className="max-w-lg space-y-5 text-center">
+          <p className="text-sm text-muted-foreground">{overview.course.title}</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Mulai dari pre-test</h1>
+          <p className="leading-relaxed text-muted-foreground">
+            Selesaikan pre-test terlebih dahulu agar AI Tutor dapat menyesuaikan pembelajaran dengan hasil awal Anda.
+          </p>
+          <Button asChild variant="brand">
+            <Link href={`/mahasiswa/courses/${courseId}/student-profile`}>Lihat panduan pre-test</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <div className="flex h-svh overflow-hidden bg-background">
       {/* ==================== SIDEBAR ==================== */}
@@ -349,7 +418,7 @@ export function TutorAiChatPage({
         chatSessions={chatSessions}
         activeSession={activeSession}
         creatingChat={creatingChat}
-        isNewChatDisabled={loadingOverview || isNewChatDisabled}
+        isNewChatDisabled={loadingOverview || !!overview?.welcomePending || isNewChatDisabled}
         loadingSessions={loadingOverview}
         setSearchOpen={setSearchOpen}
         setSearchQuery={setSearchQuery}
@@ -398,19 +467,28 @@ export function TutorAiChatPage({
             )}
           </div>
 
+          {overview && !overview.pretestRequired && (
+            <TutorPosttestShortcut
+              key={`${overview.user.id}:${courseId}`}
+              userId={overview.user.id}
+              courseId={courseId}
+              availability={activeSession?.posttest ?? overview.posttest}
+              progressVersion={`${progressRevision}:${activeSession?.lastActiveAt ?? ""}:${latestCompletedAiMessageId ?? ""}:${overview.welcomePending}`}
+            />
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => setAvatarCustomizationOpen(true)}
+                onClick={() => setLearningProgressOpen(true)}
                 className="text-muted-foreground hover:text-foreground"
-                aria-label="Personalisasi Avatar"
+                aria-label="Lihat progres belajar"
               >
-                <UserPen className="size-5" />
+                <ListChecks className="size-5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom">Personalisasi Avatar</TooltipContent>
+            <TooltipContent side="bottom">Progres belajar</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -425,7 +503,7 @@ export function TutorAiChatPage({
                   }
                   setSettingsOpen(true);
                 }}
-                disabled={loadingOverview || creatingChat}
+                disabled={loadingOverview || !!overview?.welcomePending || practiceReplyPending || creatingChat}
                 className="text-muted-foreground hover:text-foreground"
                 aria-label="Context Materi"
               >
@@ -457,8 +535,6 @@ export function TutorAiChatPage({
               <TutorChatInput
                 input={input}
                 setInput={setInput}
-                panelMode={panelMode}
-                setPanelMode={setPanelMode}
                 placement="inline"
                 sending={sending}
                 recording={recording}
@@ -473,34 +549,29 @@ export function TutorAiChatPage({
               />
             </div>
           </div>
-        ) : panelMode === "chat" ? (
+        ) : (
           <TutorChatMessages
             activeSession={activeSession}
             loadingSession={loadingSession}
             sending={sending}
+            progressLabel={progressLabel}
+            practiceReplyPending={practiceReplyPending}
             scrollContainerRef={scrollContainerRef}
             messagesEndRef={messagesEndRef}
-          />
-        ) : (
-          <TutorAvatarPanel
-            activeSession={activeSession}
-            customization={avatarCustomization}
-            courseId={courseId}
-            loadingSession={loadingSession}
-            sending={sending}
-            recording={recording}
-            transcribing={transcribing}
+            onPracticeAnswered={refreshAfterPractice}
+            onPracticeLockChange={handlePracticeLockChange}
+            welcomePending={overview?.welcomePending}
           />
         )}
 
         {/* ==================== FLOATING INPUT AREA ==================== */}
-        {!loadingOverview && !isChatLanding && (
+        {!loadingOverview && !isChatLanding && !overview?.welcomePending && (
           <TutorChatInput
             input={input}
             setInput={setInput}
-            panelMode={panelMode}
-            setPanelMode={setPanelMode}
             sending={sending}
+            pendingPracticeReply={practiceReplyPending}
+            practiceLocked={practiceInputLocked}
             recording={recording}
             transcribing={transcribing}
             recordingLevels={recordingLevels}
@@ -563,11 +634,16 @@ export function TutorAiChatPage({
         </DialogContent>
       </Dialog>
 
-      <TutorAvatarCustomizationDialog
-        customization={avatarCustomization}
-        onCustomizationChange={setAvatarCustomization}
-        onOpenChange={setAvatarCustomizationOpen}
-        open={avatarCustomizationOpen}
+      <TutorLearningProgressDialog
+        courseId={courseId}
+        progressVersion={`${progressRevision}:${activeSession?.lastActiveAt ?? ""}`}
+        open={learningProgressOpen}
+        onOpenChange={setLearningProgressOpen}
+        onRequestReview={(code, concept) => {
+          setInput(`Tolong tinjau ulang ${code} (${concept}) berdasarkan materi PDF, lalu bantu saya memahami bagian yang masih keliru.`);
+          setLearningProgressOpen(false);
+          window.setTimeout(() => textareaRef.current?.focus(), 0);
+        }}
       />
 
       {/* ==================== CONTEXT MATERI DIALOG ==================== */}

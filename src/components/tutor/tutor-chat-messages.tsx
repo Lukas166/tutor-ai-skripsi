@@ -20,6 +20,7 @@ import {
   Volume2,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import Link from "next/link";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkBreaks from "remark-breaks";
@@ -37,6 +38,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { RagSource, TutorChatSession, TutorMessage } from "./tutor-chat-types";
+import { TutorPracticeCard, practiceIdFrom } from "./tutor-practice-card";
 
 function getMessageSources(message: TutorMessage): RagSource[] {
   if (!message.ragSources || typeof message.ragSources !== "object") return [];
@@ -66,10 +68,6 @@ function getUniqueSources(sources: RagSource[]) {
 
 const TUTOR_SPEECH_RATE = 1.2;
 const TUTOR_SPEECH_PITCH = 1;
-
-function isEdgeBrowser() {
-  return /EdgA|EdgiOS|Edg\//i.test(navigator.userAgent);
-}
 
 function looksLikeMarkdownTableRow(line: string) {
   const trimmedLine = line.trim();
@@ -240,12 +238,18 @@ function MessageSources({ sources }: { sources: RagSource[] }) {
               key={source.chunkId}
               className="flex flex-col gap-1 px-1 py-1 text-xs text-muted-foreground"
             >
-              <div className="flex items-center gap-1.5 font-medium text-foreground">
+              <a
+                href={`/api/materials/${encodeURIComponent(source.materialId)}/file#page=${source.pageNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-fit max-w-full items-center gap-1.5 rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:text-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                aria-label={`Buka ${source.materialTitle}, halaman ${source.pageNumber}, di tab baru`}
+              >
                 <FileText className="size-3.5 shrink-0 text-brand" />
                 <span className="truncate">
                   {source.materialTitle} - hal. {source.pageNumber}
                 </span>
-              </div>
+              </a>
               {source.snippet && (
                 <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground/80 italic">
                   &quot;{source.snippet}&quot;
@@ -428,6 +432,11 @@ export type TutorChatMessagesProps = {
   sending: boolean;
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
+  onPracticeAnswered?: () => void | Promise<void>;
+  progressLabel?: string;
+  practiceReplyPending?: boolean;
+  onPracticeLockChange?: (practiceId: string, locked: boolean) => void;
+  welcomePending?: boolean;
 };
 
 export const TutorChatMessages = memo(function TutorChatMessages({
@@ -436,12 +445,24 @@ export const TutorChatMessages = memo(function TutorChatMessages({
   sending,
   scrollContainerRef,
   messagesEndRef,
+  onPracticeAnswered,
+  onPracticeLockChange,
+  welcomePending = false,
+  progressLabel = "Sedang menyiapkan jawaban",
+  practiceReplyPending = false,
 }: TutorChatMessagesProps) {
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const speechRequestIdRef = useRef(0);
   const copiedTimeoutRef = useRef<number | null>(null);
   const lastMessage = activeSession?.messages[activeSession.messages.length - 1];
   const isStreamingEmpty = sending && lastMessage?.senderType === "ai" && !lastMessage.content;
+  const tutorBusy = sending || practiceReplyPending || welcomePending
+    || (activeSession?.messages.some((message) => !message.content.trim()
+      && (message.ragSources as { pending?: boolean } | null)?.pending === true) ?? false);
+  const awaitingPracticeMessage = practiceReplyPending && !activeSession?.messages.some((message) =>
+    !message.content.trim()
+      && typeof (message.ragSources as { practiceEventId?: unknown } | null)?.practiceEventId === "string"
+  );
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
 
@@ -573,10 +594,22 @@ export const TutorChatMessages = memo(function TutorChatMessages({
         ) : activeSession.messages.length === 0 ? (
           <div className="min-h-[60vh]" aria-hidden="true" />
         ) : (
-          activeSession.messages.map((message) => {
+          activeSession.messages.map((message, messageIndex) => {
             const isUser = message.senderType === "user";
             const sources = getUniqueSources(getMessageSources(message));
             const isStreaming = sending && message.id.startsWith("streaming-");
+            const isTutorReplyPending = !message.content.trim()
+              && typeof message.ragSources === "object"
+              && message.ragSources !== null
+              && (message.ragSources as { pending?: boolean }).pending === true;
+            const isWelcomePending = isTutorReplyPending
+              && (message.ragSources as { welcome?: boolean }).welcome === true;
+            const practiceId = practiceIdFrom(message.ragSources);
+            const practiceLocation = (message.ragSources as {
+              adaptive?: { practiceLocation?: string; practiceChatSessionId?: string | null };
+            } | null)?.adaptive;
+            const showPractice = practiceId && !activeSession.messages.slice(messageIndex + 1)
+              .some((later) => practiceIdFrom(later.ragSources) === practiceId);
 
             // Skip rendering empty streaming messages — show spinner below instead
             if (isStreaming && !message.content) return null;
@@ -603,7 +636,15 @@ export const TutorChatMessages = memo(function TutorChatMessages({
                         id={`markdown-content-${message.id}`}
                         className="prose prose-base max-w-none break-words dark:prose-invert"
                       >
-                        <ReactMarkdown
+                        {isTutorReplyPending ? (
+                          <div className="not-prose flex items-center gap-3 text-sm text-muted-foreground" role="status">
+                            <Loader2 className="size-4 animate-spin" />
+                            <span>{(message.ragSources as { progressLabel?: string }).progressLabel
+                              ?? (isWelcomePending
+                                ? "Sedang menyiapkan panduan belajar dari profil Anda"
+                                : "Sedang menyiapkan pembahasan latihan")}</span>
+                          </div>
+                        ) : <ReactMarkdown
                           remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
                           rehypePlugins={[rehypeRaw, rehypeKatex]}
                           components={{
@@ -612,11 +653,21 @@ export const TutorChatMessages = memo(function TutorChatMessages({
                           }}
                         >
                           {message.content}
-                        </ReactMarkdown>
+                        </ReactMarkdown>}
                         {isStreaming && (
                           <span className="inline-block h-4 w-0.5 animate-pulse bg-brand align-text-bottom" />
                         )}
                       </div>
+
+                      {welcomePending && !isWelcomePending && message.content.trim()
+                        && typeof message.ragSources === "object"
+                        && message.ragSources !== null
+                        && (message.ragSources as { welcome?: boolean }).welcome === true && (
+                          <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status">
+                            <Loader2 className="size-4 animate-spin" />
+                            Tutor AI sedang melengkapi peta belajar Anda...
+                          </div>
+                        )}
 
                       {!isStreaming && message.content.trim() && (
                         <div className="mt-3 flex items-center gap-1">
@@ -679,17 +730,26 @@ export const TutorChatMessages = memo(function TutorChatMessages({
                   )}
 
                   {!isUser && !isStreaming && <MessageSources sources={sources} />}
+                  {!isUser && !isStreaming && showPractice && <TutorPracticeCard courseId={activeSession.courseId} practiceId={practiceId} tutorBusy={tutorBusy} onAnswered={onPracticeAnswered} onLockChange={onPracticeLockChange} />}
+                  {!isUser && !isStreaming && practiceLocation?.practiceLocation === "other_chat"
+                    && practiceLocation.practiceChatSessionId && (
+                      <Button asChild variant="outline" size="sm" className="mt-3">
+                        <Link href={`/courses/${activeSession.courseId}/tutor/${practiceLocation.practiceChatSessionId}`}>
+                          Lanjutkan latihan di chat sebelumnya
+                        </Link>
+                      </Button>
+                    )}
                 </div>
               </div>
             );
           })
         )}
 
-        {isStreamingEmpty && (
+        {(isStreamingEmpty || awaitingPracticeMessage) && (
           <div className="flex justify-start">
-            <div className="flex items-center gap-2 py-1 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 py-1 text-sm text-muted-foreground" role="status" aria-live="polite">
               <Loader2 className="size-4 animate-spin" />
-              Tutor AI sedang menjawab...
+              {awaitingPracticeMessage ? "Sedang menyiapkan pembahasan latihan" : progressLabel}
             </div>
           </div>
         )}

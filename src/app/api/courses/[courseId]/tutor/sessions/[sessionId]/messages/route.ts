@@ -9,7 +9,7 @@ type TutorMessagesRouteContext = {
 
 const messageSchema = z.object({
   content: z.string().trim().min(1, "Pertanyaan tidak boleh kosong").max(8000),
-  responseMode: z.enum(["chat", "avatar"]).default("chat"),
+  responseMode: z.enum(["chat"]).default("chat"),
 });
 
 export async function POST(request: NextRequest, context: TutorMessagesRouteContext) {
